@@ -30,6 +30,20 @@ expect_failure() {
 printf '=== Baseline documentation contracts ===\n'
 (cd "$fixture" && bash scripts/check-stale-patterns.sh)
 
+printf '=== Source lookup against a minimal Doom checkout ===\n'
+(
+  cd "$fixture"
+  export EMACSDIR="$temp_root/doom source"
+  mkdir -p "$EMACSDIR/lisp" "$EMACSDIR/modules/editor/format"
+  printf '(defmacro add-hook! (hooks &rest rest))\n' >"$EMACSDIR/lisp/doom-lib.el"
+  printf '* add-hook!\n' >"$EMACSDIR/lisp/demos.org"
+  printf '(defvar +format-with nil)\n' >"$EMACSDIR/modules/editor/format/config.el"
+  bash scripts/ai-context.sh --lookup 'add-hook!' | grep -F 'doom-lib.el:1:' >/dev/null
+  bash scripts/ai-context.sh --lookup '+format-with' | grep -F 'format/config.el:1:' >/dev/null
+  bash scripts/ai-context.sh --module editor/format | grep -F 'format/config.el' >/dev/null
+  expect_failure "invalid module path" bash scripts/ai-context.sh --module ../lisp
+)
+
 printf '=== Stale-guidance suppression contract ===\n'
 # shellcheck disable=SC2016 # Deliberate literal backticks in Markdown fixtures.
 printf '%s\n' \

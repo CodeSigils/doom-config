@@ -195,14 +195,14 @@ its purpose changes, **update the Quick Index in the same change**:
 All repo scripts live under `scripts/`. Sourcing `scripts/config.sh` provides shared paths and safety checks; the
 registered workflow tools are:
 
-| Script                     | Purpose                                                               | When to run                                     |
-| :------------------------- | :-------------------------------------------------------------------- | :---------------------------------------------- |
-| `check-stale-patterns.sh`  | Run documentation, script, domain, and section inventory validation   | Before committing documentation or scripts      |
-| `validate-docs.py`         | Run all doc-health checks (full list: AGENTS.md > Drift Prevention)   | Called by `check-stale-patterns.sh`             |
-| `run-offline-contracts.sh` | Exercise documentation contracts                                      | Before committing script changes                |
-| `ai-context.sh`            | Report config, tool, and Git context; file content is explicit opt-in | On demand when enlisting an external model      |
-| `install-hooks.sh`         | Install the pre-commit hook into `.git/hooks/pre-commit`              | After cloning fresh or when hook script changes |
-| `pre-commit-hook.sh`       | Canonical pre-commit hook source (installed by install-hooks.sh)      | Automatically on every commit (via git hook)    |
+| Script                     | Purpose                                                             | When to run                                                     |
+| :------------------------- | :------------------------------------------------------------------ | :-------------------------------------------------------------- |
+| `check-stale-patterns.sh`  | Run documentation, script, domain, and section inventory validation | Before committing documentation or scripts                      |
+| `validate-docs.py`         | Run all doc-health checks (full list: AGENTS.md > Drift Prevention) | Called by `check-stale-patterns.sh`                             |
+| `run-offline-contracts.sh` | Exercise documentation contracts                                    | Before committing script changes                                |
+| `ai-context.sh`            | Find definitions and modules or report diagnostics                  | `--lookup SYMBOL`, `--module CATEGORY/NAME` or optional context |
+| `install-hooks.sh`         | Install the pre-commit hook into `.git/hooks/pre-commit`            | After cloning fresh or when hook script changes                 |
+| `pre-commit-hook.sh`       | Canonical pre-commit hook source (installed by install-hooks.sh)    | Automatically on every commit (via git hook)                    |
 
 ## Skill Script Conventions
 
