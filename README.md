@@ -1,19 +1,20 @@
-# doom-emacs-config
+# Doom Emacs Configuration
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![CI](https://github.com/CodeSigils/hermes-doom-config/actions/workflows/ci.yml/badge.svg)](https://github.com/CodeSigils/hermes-doom-config/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/CodeSigils/hermes-doom-config/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/CodeSigils/hermes-doom-config/security/code-scanning)
+[![CI](https://github.com/CodeSigils/doom-config/actions/workflows/ci.yml/badge.svg)](https://github.com/CodeSigils/doom-config/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/CodeSigils/doom-config/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/CodeSigils/doom-config/actions/workflows/github-code-scanning/codeql)
 
 See [SECURITY.md](SECURITY.md) for vulnerability reporting and security scope.
 
-My personal Doom Emacs configuration repo. Designed for org-mode, GTD workflows, and general development with Company completion.
+My personal Doom Emacs configuration for Org, GTD and software development.
+It uses Company for completion and organizes the Emacs Lisp by feature.
 
 ## Quick Start
 
 Requires [Doom Emacs](https://github.com/doomemacs/doomemacs) installed.
 
 ```sh
-git clone https://github.com/CodeSigils/hermes-doom-config.git ~/.config/doom
+git clone https://github.com/CodeSigils/doom-config.git ~/.config/doom
 doom sync
 doom doctor
 ```
@@ -25,8 +26,9 @@ guidance in [environment setup](references/environment-setup.md).
 
 ## Agent Skill
 
-The repo-bound [Doom skill](.agents/skills/doom-emacs/SKILL.md) assists with this
-configuration. It uses this checkout for policies, root references, and scripts.
+I use Codex and OpenCode to maintain this configuration. The [Doom skill](.agents/skills/doom-emacs/SKILL.md)
+guides agents through the installed Doom source, local policies and validation
+scripts. You can use the configuration without either tool.
 For local discovery, link `~/.agents/skills/doom-emacs` to the repository's
 `.agents/skills/doom-emacs` directory using an absolute target. The repository
 is the canonical source; the link does not copy or synchronize files.

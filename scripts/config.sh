@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# config.sh — Shared variables and utilities for doom-emacs-config scripts
+# config.sh — Shared variables and utilities for this Doom configuration
 # Source from other scripts with: . "$(dirname "$0")/config.sh"
 #
 # Cross-platform grep rules:
@@ -25,7 +25,7 @@ DOOMDIR="${DOOMDIR:-$HOME/.config/doom}"
 # ensure_in_repo: die if cwd is outside the repo tree
 ensure_in_repo() {
   if [[ "$(pwd)" != "$REPO_ROOT"* ]]; then
-    printf 'Error: must be run from within the doom-emacs-config repo\n' >&2
+    printf 'Error: run this command from inside the Doom configuration repository\n' >&2
     exit 1
   fi
   cd "$REPO_ROOT"

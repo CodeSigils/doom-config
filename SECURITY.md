@@ -2,8 +2,8 @@
 
 ## Reporting a Vulnerability
 
-Report security issues privately through
-[GitHub private vulnerability reporting](https://github.com/CodeSigils/hermes-doom-config/security/advisories/new)
+Sign in to GitHub and report security issues privately through
+[GitHub private vulnerability reporting](https://github.com/CodeSigils/doom-config/security/advisories/new)
 for this repository. Do not open a public issue for suspected vulnerabilities,
 and do not include secrets, tokens, credentials, private keys, or exploit
 details in public reports.
