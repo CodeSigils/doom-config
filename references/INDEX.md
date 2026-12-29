@@ -1,38 +1,94 @@
 # Doom Emacs Reference Index
 
-Catalogue of Doom Emacs reference material organized for agent consultation.
-Browse categories below to discover what is possible. Every config is personal
-— learn the pattern, write it fresh using your own conventions.
+## Source finder
 
-This is an inspiration catalogue, not a copy-paste library.
+For config changes, follow the [load sequence](../.agents/skills/doom-emacs/domains/ARCHITECTURE.md#trace-the-load-sequence)
+and [message checks](../.agents/skills/doom-emacs/domains/TROUBLESHOOTING.md#inspect-emacs-messages)
+first. Use the smallest source that answers the question. Follow
+[AGENTS.md](../AGENTS.md) for policy.
 
-The authoritative reference for all Doom behavior is the installed source
-at `~/.config/emacs/` — module `README.org` files define flags, module
-`config.el` files show current patterns, and `lisp/` files document core
-macros. This index points to those sources.
+```sh
+scripts/ai-context.sh --lookup 'add-hook!'
+scripts/ai-context.sh --lookup '+format-with'
+scripts/ai-context.sh --module editor/format
+```
+
+These read-only queries search the installed Doom checkout (`EMACSDIR` or
+`~/.config/emacs`) without running Emacs, collecting Git history or accessing
+the network. Symbol lookup lists direct definitions and a few usage lines.
+Module lookup lists existing entry files. Generated, indented or package
+definitions may need runtime help. A missing search result is inconclusive.
+
+Paths in this table are relative to the installed Doom checkout.
+For Emacs primitives, local vs default values and missing Info manuals,
+go directly to [Emacs Lisp lookup](../.agents/skills/doom-emacs/domains/ELISP.md) and its [manual fallback](../.agents/skills/doom-emacs/domains/ELISP.md#manual-fallback).
+
+| Question                                                        | Read first                                                                                                                      | Confirm with                                                                                       |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Hook quoting, setters, deferred loading or package declarations | `lisp/doom-lib.el` and the matching heading in [DOOM-API.md](../DOOM-API.md)                                                    | `lisp/demos.org`, `C-h f` or `macroexpand-1` on a trusted form                                     |
+| Key ownership or Evil state                                     | `lisp/doom-keybinds.el` and `modules/config/default/+evil-bindings.el`                                                          | `C-h k` in the relevant buffer and state, including the prefix                                     |
+| Startup or module order                                         | `lisp/doom.el`, `lisp/lib/profiles.el`, generated `doom--startup-modules`                                                       | `doom-profile-init-file` for the running profile and actual `config.el` section order              |
+| Deferred loading and mode hooks                                 | `modules/config/use-package/init.el`, feature module and `lisp/doom-start.el`                                                   | Compare `featurep` and effective buffer state before and after the trigger                         |
+| Flags and external dependencies                                 | Module README, `init.el`, `config.el`, `packages.el` and `doctor.el` where present                                              | `M-x doom/help-modules` and the actual workflow                                                    |
+| Company, format or popup helpers                                | `modules/completion/company/autoload.el`, `modules/editor/format/autoload/settings.el`, `modules/ui/popup/autoload/settings.el` | `M-x doom/help-autodefs`, then inspect buffer-local state                                          |
+| Package version or private API                                  | `M-x doom/help-package-config`, `M-x locate-library`, then matching source under `.local/straight/repos/`                       | `C-h f`, `C-h v` and an interaction that exercises the code                                        |
+| CLI or reload                                                   | `bin/doom help COMMAND`, `lisp/cli/` or `lisp/lib/config.el`                                                                    | [Package lifecycle](package-management.md) and a fresh session                                     |
+| Unknown concept or error                                        | `docs/index.org`, `docs/faq.org`, `M-x doom/help-search`                                                                        | [Troubleshooting](../.agents/skills/doom-emacs/domains/TROUBLESHOOTING.md) and the affected buffer |
+
+For [JavaScript and TypeScript file detection](environment-setup.md#javascript-and-typescript),
+start with the selected language module. For `+tree-sitter`, see
+[adoption criteria](tree-sitter.md#adoption-criteria),
+[grammar readiness and mode remapping](tree-sitter.md#what-controls-activation)
+and the [JavaScript and TypeScript findings](tree-sitter.md#javascript-and-typescript).
+
+For an unexpected binding, overwritten value or repeated hook, use the
+[collision checks](../.agents/skills/doom-emacs/domains/ELISP.md#collision-checks).
+
+For a new language, changed flag or missing package, follow the
+[activation checks](environment-setup.md#review-language-activations) before
+[proposing a change](proposals.md).
+
+For example, to decide whether Ruff needs an override, check `(format +onsave)`
+in this repo and the `(modulep! +lsp)` guard in `modules/editor/format/config.el`.
+The language module's `+lsp` enables language services independently. Keep the
+Ruff mode mapping and verify a disposable Python save before suggesting more settings.
+
+Checked 2026-12-29 against Doom `ac649cce`. Recheck definitions on upgrades.
+Use the external catalogue below for a specific remaining gap or an explicit
+request. Compare versions and report any runtime check you could not perform.
 
 ## 1. Official Resources
 
-| Resource                 | URL / Path                                                               |
-| ------------------------ | ------------------------------------------------------------------------ |
-| Doom Emacs GitHub        | https://github.com/doomemacs/doomemacs                                   |
-| Doom Emacs Issues        | https://github.com/doomemacs/doomemacs/issues                            |
-| Doom Emacs Discussions   | https://github.com/doomemacs/doomemacs/discussions                       |
-| Doom Emacs Documentation | https://docs.doomemacs.org/ (noted as outdated; in-Emacs help preferred) |
-| In-Emacs Help            | `M-x doom/help`                                                          |
-| Changelog                | `~/.config/emacs/docs/changelog.org`                                     |
-| FAQ                      | `~/.config/emacs/docs/faq.org`                                           |
-| Getting Started Guide    | `~/.config/emacs/docs/getting_started.org`                               |
-| Contributing Guide       | `~/.config/emacs/docs/contributing.org`                                  |
-| Doom CLI Help            | `doom help` (terminal) or `M-x doom/help` (in Emacs)                     |
-| Doom Online Help         | https://github.com/doomemacs/doomemacs/wiki                              |
-| Doom Core API Demos      | https://github.com/doomemacs/core/blob/master/modules/doom/demos.org     |
+Use the installed checkout for the active version. The
+[documentation at `ac649cce`](https://github.com/doomemacs/core/tree/ac649cce2abd1eb9d6d3f161928f9a7665b63310/docs)
+is a fallback for the revision checked here. In Emacs, `M-x doom/help`
+resolves Doom-specific Org links.
 
-The official docs site may lag the installed version. In the installed Doom,
-`M-x doom/help` opens the local user manual; `M-x doom/help-search` searches
-the installed documentation, and `M-x doom/help-modules` browses modules.
+| Question                | Source                                                                                                                        |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| What changed upstream?  | [Doom core](https://github.com/doomemacs/core) and `M-x doom/help-news`                                                       |
+| Is the issue known?     | [Doom issues](https://github.com/doomemacs/core/issues) and [Doom discussions](https://github.com/orgs/doomemacs/discussions) |
+| How do I use the CLI?   | `bin/doom help COMMAND` in the Doom checkout                                                                                  |
+| How do I contribute?    | `docs/contributing.org` in the Doom checkout                                                                                  |
+| Where are API examples? | `lisp/demos.org` in the Doom checkout                                                                                         |
 
-Check the installed source when following upstream guidance: local and upstream versions may differ.
+### Inside a running Doom session
+
+- `M-x doom/help` opens `docs/index.org`. Use `doom/help-search` for text and
+  `doom/help-modules` for one module. With a prefix argument the latter visits
+  the directory. Inspect `lisp/lib/help.el` if command behavior is unclear.
+- `doom/help-autodefs` describes Doom helpers. Check the owning module with
+  `modulep!` as a disabled module may supply a no-op definition.
+- `doom/help-packages` inspects installed package declarations.
+  `doom/help-package-config` searches the framework only. Search this checkout’s
+  `config.el` and `sections/` separately for private overrides. Compare the loaded
+  definition with the source checkout before diagnosing a version mismatch.
+- Without a session, read the matching heading under `docs/` or the module
+  README and inspect the implementation. Use `bin/doom help COMMAND` for
+  CLI syntax. Record which runtime behavior remains untested.
+
+These command entry points were present in graphical Doom `ac649cce` with
+Emacs 30.2 on 2026-12-29. Interactive search results depend on the session.
 
 ## 2. Local Source Anatomy
 
@@ -55,165 +111,44 @@ This Doom install lives at `~/.config/emacs/`. Key directories:
 
 This repository's security reporting scope and handling expectations live in
 [`SECURITY.md`](../SECURITY.md). It covers config/script/CI/agent-guidance
-risks in this repo; upstream Doom/Emacs/package vulnerabilities should be
+risks in this repo, including trust in the checkout used by the [hook dispatcher](../README.md#local-validation); upstream Doom/Emacs/package vulnerabilities should be
 reported upstream when appropriate.
 
 ## 3. Module Documentation
 
-The module system is organized by category, each with its own init.el,
-config.el, and packages.el. Module flags (e.g. `+lsp`, `+roam`) parametrize
-behavior.
+Use the [source finder](#source-finder) to locate a module. Search the module directory for a flag such as `+lsp` to find inline checks and supporting files.
 
-### How to Read Module Docs
-
-For any enabled module in `init.el`:
-
-1. `K` (press) on the module name in `init.el` — opens README.org
-2. `gd` (press) on a flag keyword — jumps to its definition
-3. Browse the source directly: `~/.config/emacs/modules/<category>/<module>/`
-
-### Module Category Reference
-
-The definitive list is in `~/.config/emacs/README.md` and `init.el`. The 13
-categories:
-
-| Category      | Purpose                        | Example Modules         |
-| ------------- | ------------------------------ | ----------------------- |
-| `:input`      | Input methods                  | bidi, chinese, layout   |
-| `:completion` | Completion frameworks          | company, corfu, vertico |
-| `:ui`         | Visual interface               | doom, modeline, popup   |
-| `:editor`     | Editing behavior               | evil, snippets, format  |
-| `:emacs`      | Built-in Emacs enhancements    | dired, tramp, vc, undo  |
-| `:term`       | Terminal emulation             | vterm, eshell, shell    |
-| `:checkers`   | Syntax and style checking      | syntax, spell           |
-| `:tools`      | Developer tools                | lsp, magit, lookup      |
-| `:os`         | OS-specific integrations       | macos, tty              |
-| `:lang`       | Language support               | python, org, rust       |
-| `:email`      | Email clients                  | mu4e, notmuch           |
-| `:app`        | Applications                   | calendar, rss, irc      |
-| `:config`     | Default keybindings and layout | default, literate       |
-
-For flag documentation, press `K` in `init.el` while cursor is on a module
-name, which opens the README for that module. The flag names are self-documenting
-when viewed in context of the module's init.el.
-
-### Module Discovery
-
-Doom's `M-x doom/help-modules` browses module documentation. From the terminal,
-`doom doctor` reports module-related issues (missing dependencies, conflicting
-flags, unregistered packages).
-
-For a community-maintained module index with available flags and per-module
-links, see
-[fanrenmortals/doom-emacs modules/](https://github.com/fanrenmortals/doom-emacs/tree/develop/modules).
+See the [profile](../PROFILE.md#modules-enabled-by-category) for enabled categories.
+Use the installed `static/init.example.el` for the template and `init.el` in
+this repository for actual selections.
 
 ## 4. Community and Support
 
-| Resource                | URL / Access                                          |
-| ----------------------- | ----------------------------------------------------- |
-| Doom Discord            | https://discord.gg/doom-emacs                         |
-| Doom Discourse (forum)  | https://discourse.doomemacs.org/                      |
-| Doom GitHub Discussions | https://github.com/doomemacs/doomemacs/discussions    |
-| r/doomemacs (Reddit)    | https://reddit.com/r/doomemacs                        |
-| Emacs StackExchange     | https://emacs.stackexchange.com/questions/tagged/doom |
-
-Search order preference when stuck:
-
-1. `M-x doom/help` (in-Emacs, version-matching)
-2. `~/.config/emacs/docs/faq.org` (local copy)
-3. Doom GitHub Issues (search first, then open)
-4. Doom Discord (#help channel)
-5. Doom Discourse
+Search [Doom discussions](https://github.com/orgs/doomemacs/discussions) first.
+Other leads include [Doom Discord](https://discord.gg/doom-emacs),
+[r/doomemacs](https://www.reddit.com/r/doomemacs/) and
+[Emacs Stack Exchange](https://emacs.stackexchange.com/questions/tagged/doom).
+Verify the matching version locally before recommending a change.
+Reading a discussion does not authorize posting.
 
 ## 5. Tutorials and Guides
 
-### Official Doom Docs (on GitHub)
+These paths are relative to the installed Doom checkout.
 
-| Guide           | Path                                         |
-| --------------- | -------------------------------------------- |
-| Getting Started | `~/.config/emacs/docs/getting_started.org`   |
-| FAQ             | `~/.config/emacs/docs/faq.org`               |
-| Appendix        | `~/.config/emacs/docs/appendix.org`          |
-| Examples        | `~/.config/emacs/docs/examples.org`          |
-| Migrating       | `~/.config/emacs/docs/index.org` (section 4) |
-
-### Community Tutorials
-
-Note: these external links may reference older Doom versions. Cross-check
-against the local `~/.config/emacs/` source when examples don't work.
-
-- Doom's own blog: https://blog.doomemacs.org/
-- System Crafters Doom Emacs series (YouTube)
-- DistroTube Doom Emacs overviews (YouTube)
-- "Emacs From Scratch" series by System Crafters (YouTube)
+| Need                        | Read                                                                                  |
+| --------------------------- | ------------------------------------------------------------------------------------- |
+| Setup and common problems   | `docs/getting_started.org` and `docs/faq.org`                                         |
+| Module index                | `docs/modules.org` and the selected module README                                     |
+| Terminology and examples    | `docs/appendix.org` and `docs/examples.org`                                           |
+| Templates shipped with Doom | `static/init.example.el`, `static/config.example.el` and `static/packages.example.el` |
 
 ## 6. In-Repo Guidance
 
-- [Doom API](../DOOM-API.md): macro decisions and examples.
-- [Best practices](best-practices.md): organization and performance.
-- [Package management](package-management.md): lifecycle, pinning and recovery.
-- [Environment setup](environment-setup.md): enabled workflows, external tools and recovery boundaries.
-- [Troubleshooting](../.agents/skills/doom-emacs/domains/TROUBLESHOOTING.md): diagnostics, including Eglot and lsp-mode.
-- [Procedures](../.agents/skills/doom-emacs/domains/PROCEDURES.md): common tasks.
-
-Consult installed module source for version-specific flags and behavior.
+Use the [Quick Index](../.agents/skills/doom-emacs/SKILL.md#quick-index) for
+task-specific guides and the [ownership map](drift-prevention.md) to reconcile conflicting advice.
 
 ## 7. Inspiring Community Configurations
 
-A catalogue of what is possible with Doom Emacs, organized by what each config
-teaches. These are exploration material — browse to learn patterns and features,
-never to extract code. Every config is personal.
-
-### Tecosaur's Emacs Config
-
-https://tecosaur.github.io/emacs-config/config.html
-
-One of the most polished Doom-based configs in the wild. Rich org-mode literate
-config with deep coverage of:
-
-- **Org-mode publishing** — export pipelines, LaTeX, HTML
-- **Mixed-pitch** proportional fonts in org-mode
-- **Centered cursor and typographic frame**
-- **Org-modern** styling
-- **LaTeX preview** with math snippets
-- **Custom org-babel functionality**
-- **Notification system** integration
-
-The HTML rendering of his config at the link above is itself an artifact of his
-org-publish pipeline — the config is self-hosting.
-
-### Doom's Canonical Example Config
-
-`~/.config/emacs/static/config.example.el` — the official example shipped with
-Doom. Shows every module category with representative flags.
-
-### Community Config Links
-
-https://github.com/doomemacs/doomemacs/wiki — Doom wiki page listing community
-config repos.
-
-### Video (Community)
-
-- System Crafters: "Doom Emacs for Beginners" series
-- DistroTube: Doom Emacs overview and updates
-- Protesilaos Stavrou: Emacs design and configuration philosophy (not
-  Doom-specific but relevant)
-
-### Blog Posts and Articles
-
-- https://blog.doomemacs.org/ — Official Doom blog
-- Emacs Reddit: /r/emacs and /r/doomemacs — frequent config discussion
-- Various GitHub gists: search "doom emacs config" for community examples
-
-## 8. In-Repo Reference Documents
-
-Reference files shipped with this config, beyond the skill system:
-
-| File                               | Purpose                                        |
-| ---------------------------------- | ---------------------------------------------- |
-| `references/package-management.md` | Package lifecycle, pinning, straight recovery  |
-| `references/best-practices.md`     | Consolidated Doom config best practices        |
-| `references/yasnippets.md`         | Yasnippet inventory and template syntax        |
-| `references/jinx.md`               | Jinx spell-checking — config and dictionaries  |
-| `references/environment-setup.md`  | Enabled-workflow setup and recovery boundaries |
-| `references/snippet-validation.md` | Yasnippet parser-level validation guide        |
+For examples of split, single-file and literate configurations, see the
+[architecture comparison](best-practices.md#7-package-and-architecture-decisions).
+Check the installed API and this checkout's requirements before adopting a pattern.

@@ -132,3 +132,14 @@
     (should (eq (alist-get mode apheleia-mode-alist) 'prettier-markdown)))
   (should (equal (alist-get 'prettier-markdown apheleia-formatters)
                  '("prettier" "--parser" "markdown"))))
+
+(ert-deftest user-test/documented-hook ()
+  ;; Expand the published example without executing documentation as Lisp.
+  (with-temp-buffer
+    (insert-file-contents
+     (expand-file-name ".agents/skills/doom-emacs/domains/PROCEDURES.md" doom-user-dir))
+    (goto-char (point-min))
+    (re-search-forward "^(add-hook! .* :append #'enable-something)")
+    (goto-char (match-beginning 0))
+    (should (equal (macroexpand-1 (read (current-buffer)))
+                   (macroexpand-1 '(add-hook! some-mode :append #'enable-something))))))

@@ -1,57 +1,85 @@
 # Doom Framework Architecture
 
-Depth guide for understanding Doom's module system, flags, variables, reload semantics, and diagnostics. Read this when
-you need to understand how Doom is structured or before editing `init.el`.
+## Trace the load sequence
 
-**Parent skill:** `SKILL.md` — compact core with file roles, API essentials, safety checks, pitfalls, and the Quick
-Index for all domain files. Load SKILL.md first for the minimal context every Doom edit needs.
+For a config addition, change or regression, trace just the affected path
+before choosing a fix. Identify the action that should work, what must be
+ready first and what can still change it. Start with the existing behavior
+or the nearest equivalent for a new feature. Take a
+[message baseline](TROUBLESHOOTING.md#inspect-emacs-messages) before
+triggering the feature. Leave unrelated packages unloaded.
 
-**Siblings:** `ARCHITECTURE.md`, `ELISP.md`, `PROCEDURES.md`, `TROUBLESHOOTING.md` — depth guides for framework,
-elisp, procedures, and troubleshooting.
+### Follow the installed path
 
-## Config Modularity
+1. **Declaration and profile.** Check the target `doom-user-dir`, active
+   `doom!` entries, conditions and flags in `init.el`, then package
+   declarations and overrides. Compare with `modulep!` in the session.
+   A declaration can be newer than the running profile. For disputed
+   module order, inspect `doom--startup-modules` in the generated file
+   located by `(doom-profile-init-file doom-profile)`. Treat it as read-only.
+2. **Module and private setup.** The generated profile registers autoloads
+   and runs module initialization and configuration in separate phases.
+   Module depth can affect their order. Here, `doom-after-modules-config-hook`
+   runs **before** the private `config.el`. Follow its `load!` calls in
+   order, including `sections/keys.el` last. Check `custom-file` for later
+   setters if applicable. Being last in the loader does not make a section
+   the final writer.
+3. **Startup and first use.** Distinguish registration from execution.
+   Identify the command, file, input, buffer, idle task or dependency that
+   actually loads the library. Compare `featurep` and `autoloadp` before and
+   after that event. A forced `require` can hide a missing trigger.
+   `doom-after-init-hook` installs the leader keys here. Command-line
+   `--eval` can run earlier. First-file, first-buffer and first-input hooks
+   depend on what the session does, including files passed at startup.
+4. **Mode and buffer.** Visit a disposable file of the right type in the
+   relevant environment. Check `major-mode`, remapping, parent and child
+   hooks, minor modes, local settings and the final binding or value.
+   File and directory locals normally follow mode hooks. Doom runs
+   `MODE-local-vars-hook` from local-variable processing and skips hidden
+   internal buffers. A package can trigger that processing early, as in
+   [the Jinx example](../../../../references/jinx.md#file-local-settings).
 
-Split `config.el` into topic-specific files when a topic block exceeds ~50 lines. Load them with `load!`:
+For example, evaluate this in a fresh Doom session, then in a newly visited
+`.md` file. Substitute the feature and command under review. An autoload
+can make the command callable before the library has loaded.
 
 ```elisp
-;; In this repo, sections/ files are loaded from config.el:
-(load! "sections/org")
-(load! "sections/completion")
+(list (modulep! :lang markdown) (featurep 'markdown-mode)
+      (autoloadp (symbol-function 'markdown-mode)) major-mode
+      (local-variable-p 'fill-column) fill-column)
 ```
 
-Each topic file gets its own lexical-binding cookie. This keeps `config.el` readable and makes it easy to temporarily
-disable an area by commenting its `load!` line.
+For an unexpected order, trace just the relevant hooks in a disposable
+session. Record the event, mode and value at each boundary. Remove temporary
+observers afterward. Avoid manually running whole hooks to simulate startup.
 
-## The `doom!` Module System
+### Choose the smallest timing change
 
-`init.el` declares modules inside `(doom! ...)`, grouped into 13 categories:
+Use the [API guide](../../../../DOOM-API.md#2-the-core-macros-learn-these-first)
+for syntax. Set an option before its first read, install an autoloaded launcher
+before first use, and defer map edits until the map exists. `after!` waits
+for a feature and runs immediately if it is already loaded. For a setting
+shared by two providers, check who writes it last. For example, the Org
+backend in `sections/completion.el` waits for both Org and Company.
 
-| Category      | Purpose                                    |
-| :------------ | :----------------------------------------- |
-| `:input`      | Input methods (bidi, CJK)                  |
-| `:completion` | Company, corfu, vertico, helm, ivy, ido    |
-| `:ui`         | Visual layer: modeline, popup, tabs, doom  |
-| `:editor`     | Evil, snippets, format, fold, word-wrap    |
-| `:emacs`      | Dired, ibuffer, tramp, undo, vc, electric  |
-| `:term`       | vterm, eshell, shell, term                 |
-| `:checkers`   | Syntax, spell, grammar                     |
-| `:tools`      | LSP, magit, lookup, direnv, docker, eval   |
-| `:os`         | OS-specific: macos, tty                    |
-| `:lang`       | Language support: python, org, rust, latex |
-| `:email`      | mu4e, notmuch, wanderlust                  |
-| `:app`        | Calendar, emms, everywhere, rss, irc       |
-| `:config`     | default (+bindings +smartparens), literate |
+Reproduce the original action after the edit, compare new messages and verify
+the final state. Use [collision checks](ELISP.md#collision-checks) when a later
+writer or overlapping hook is suspected. Test both plausible load orders in
+fresh sessions when they can change the outcome. Avoid timers, forced eager
+loads and global section reordering as substitutes for a known dependency.
 
-Lines within each category are sorted alphabetically. Comment disabled modules, never delete them — the commented-out
-line is documentation.
+Checked against Doom `ac649cce` on 2026-12-29. Start with the load-order
+comment in `lisp/doom.el`. Verify disputed details in `doom-initialize`,
+`doom-finalize`, `lisp/lib/profiles.el` (`doom-profile--generate-load-modules`)
+and `lisp/doom-start.el` (`doom-run-local-var-hooks-h`).
+Use [the source finder](../../../../references/INDEX.md#source-finder) for module files.
 
 ## Module Flags
 
-Flags (`+keyword`) parametrize a module — switching backends (`+eglot` vs `+lsp-mode`), enabling features (`+roam`),
+Flags (`+keyword`) parametrize a module — switching backends (`+eglot` vs the default lsp-mode), enabling features (`+roam`),
 changing UI (`+childframe`, `+icons`), or pulling in packages (`+dirvish`).
 
-To resolve a flag's meaning: put cursor on the flag in `init.el` and press `K` (`C-c c k`) for inline docs, or `gd`
-(`C-c c d`) to jump to its definition in `~/.config/emacs/modules/<cat>/<mod>/+<flag>.el`.
+Use `M-x doom/help-modules`, then search the module directory for the flag. Flags can be handled inline.
 
 See `DOOM-API.md` for a table of common flags used in this repo and the canonical Doom API guide.
 
@@ -67,31 +95,19 @@ These are safe to reference in config.el, e.g. `(expand-file-name "foo.el" doom-
 
 ## Reload Without Restarting
 
-- **Inside Emacs:** `M-x doom/reload` — reloads config, no restart
-- **From terminal:** `emacsclient -e '(doom/reload)'`
-- **After `doom sync`:** run `doom/reload` last to avoid format-on-save indentation issues (see SKILL.md Pitfalls)
+See [restart and reload limits](../../../../DOOM-API.md#6-reload-without-restarting).
 
 ## `:tools lsp` — Two Backends
 
 | Flag        | Backend  | When                          |
 | :---------- | :------- | :---------------------------- |
 | `+eglot`    | eglot    | Simpler, built-in integration |
-| `+lsp-mode` | lsp-mode | More features, more config    |
+| No `+eglot` | lsp-mode | More features, more config    |
 
 Language modules like `(python +lsp)` inherit whichever backend is active — they don't select their own. Configure only
 the backend you've enabled, not both.
 
-## Diagnostic Commands
-
-| Command              | Use                                |
-| :------------------- | :--------------------------------- |
-| `doom doctor`        | After every `doom sync`            |
-| `doom info`          | Full diagnostics (for bug reports) |
-| `doom env`           | Regenerate the environment file    |
-| `emacs --debug-init` | Catch errors with stack trace      |
-| `M-x doom/debug`     | Toggle debug logging               |
-
-## Restoring Official Template Content
+## Official templates
 
 Doom ships canonical example files at `~/.config/emacs/static/`:
 
@@ -99,5 +115,4 @@ Doom ships canonical example files at `~/.config/emacs/static/`:
 - `init.example.el`
 - `packages.example.el`
 
-These contain the original template comments and example settings. If a file has been trimmed of template boilerplate,
-restore the comment blocks from the example — preserving the user's actual values, overwriting only comments.
+Compare templates when investigating defaults. Preserve local settings and conventions. Restore template comments only on request.

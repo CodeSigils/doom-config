@@ -94,7 +94,7 @@ EMACS_SERVER_NAME="doom-tests-$$" emacs -l "$PWD/tests/input-tests.el" -l "$PWD/
 
 The Doom tests check Markdown file candidates and delimiters, geometry storage,
 split priority, keybindings in active modes, Jinx scope, Org completion and
-display settings, formatter mappings and
+display settings, formatter mappings, a documented hook and
 [file associations, snippet inheritance and expansion](references/snippet-validation.md#registration-findings).
 The file association test uses `set-auto-mode` in temporary buffers. Also [exercise affected workflows](.agents/skills/doom-emacs/domains/TROUBLESHOOTING.md#workflow-smoke-checks)
 for save behavior, live servers and graphical placement.
