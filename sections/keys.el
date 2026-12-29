@@ -12,3 +12,8 @@
 
 ;; Keep the launcher binding available immediately; the command is autoloaded.
 (map! :leader :desc "Dirvish dwim" "d d" #'dirvish-dwim)
+
+(map! :after markdown-mode
+      :map markdown-mode-map
+      :localleader
+      :desc "Jump between link and definition" "l" #'markdown-do)
