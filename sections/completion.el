@@ -5,6 +5,8 @@
 (setq! save-abbrevs nil)
 
 ;; Recognize paths after Markdown's inline-code and link-destination delimiters.
+;; Company exposes no public delimiter option. Recheck company-files--regexps
+;; and the (prefix suffix) return shape in company-files.el after updates.
 (add-hook! 'markdown-mode-hook
   (require 'company-files)
   (setq-local company-files--regexps (copy-sequence company-files--regexps))
@@ -33,12 +35,7 @@
         company-dabbrev-other-buffers t
         company-dabbrev-code-other-buffers t)
 
-  (set-company-backend! 'prog-mode
-    'company-files
-    '(company-capf :with company-yasnippet)
-    'company-dabbrev-code)
-
-  (set-company-backend! 'conf-mode
+  (set-company-backend! '(prog-mode conf-mode)
     'company-files
     '(company-capf :with company-yasnippet)
     'company-dabbrev-code)
@@ -47,13 +44,14 @@
     'company-files
     '(:separate company-dabbrev company-yasnippet company-ispell))
 
-  (set-company-backend! 'org-mode
-    'company-files
-    '(company-capf :with company-yasnippet)
-    '(:separate company-dabbrev company-ispell))
-
+  ;; Both Markdown and Org inherit the text-mode fallback group.
   (set-company-backend! '(markdown-mode gfm-mode)
     'user/company-markdown-files
     'company-files
-    '(company-capf :with company-yasnippet)
-    '(:separate company-dabbrev company-ispell)))
+    '(company-capf :with company-yasnippet)))
+
+;; Doom registers Org's own entry when Org loads, possibly after Company.
+(after! (org company)
+  (set-company-backend! 'org-mode
+    'company-files
+    '(company-capf :with company-yasnippet)))

@@ -3,6 +3,17 @@
 (require 'ert)
 (require 'cl-lib)
 
+(ert-deftest user-test/markdown-delimiters ()
+  (dolist (mode '(markdown-mode gfm-mode))
+    (dolist (pair '(("`" . "`") ("[link](" . ")")))
+      (with-temp-buffer
+        (setq-local default-directory doom-user-dir)
+        (funcall mode)
+        (insert (car pair) "./sec" "tions" (cdr pair))
+        (backward-char 6)
+        (should (equal (user/company-markdown-files 'prefix) '("./sec" "tions")))
+        (should (member "sections/" (user/company-markdown-files 'candidates "./sec")))))))
+
 (ert-deftest user-test/frame-geometry ()
   (let* ((dir (make-temp-file "doom-frame-" t))
          (user/frame-geometry-file (expand-file-name "state/geometry" dir)))
@@ -74,3 +85,32 @@
       (run-hooks 'markdown-mode-hook)
       (should (= 1 (cl-count 'line-number (alist-get 'fill-column-indicator
                                                      face-remapping-alist)))))))
+
+(ert-deftest user-test/org-completion-and-local-display ()
+  (require 'company)
+  (require 'org)
+  (let ((markers (default-value 'org-hide-emphasis-markers)))
+    (with-temp-buffer
+      ;; Doom deliberately skips backend setup for hidden temporary buffers.
+      (rename-buffer (generate-new-buffer-name "org-completion-test"))
+      (org-mode)
+      (company-mode 1)
+      (should (eq (car company-backends) 'company-files))
+      (should (member '(company-capf :with company-yasnippet) company-backends))
+      (should (local-variable-p 'org-hide-emphasis-markers))
+      (should org-hide-emphasis-markers)
+      (should org-pretty-entities)
+      (run-hooks 'org-mode-hook)
+      (should org-pretty-entities)
+      (should (eq (default-value 'org-hide-emphasis-markers) markers)))))
+
+(ert-deftest user-test/formatter-selection ()
+  (require 'python)
+  (require 'markdown-mode)
+  (require 'apheleia)
+  (dolist (mode '(python-mode python-ts-mode))
+    (should (eq (alist-get mode apheleia-mode-alist) 'ruff)))
+  (dolist (mode '(markdown-mode gfm-mode))
+    (should (eq (alist-get mode apheleia-mode-alist) 'prettier-markdown)))
+  (should (equal (alist-get 'prettier-markdown apheleia-formatters)
+                 '("prettier" "--parser" "markdown"))))

@@ -1,23 +1,24 @@
 ;;; $DOOMDIR/sections/org.el -*- lexical-binding: t; -*-
 ;; Org, Org-Roam, and Org-Roam-UI configuration.
 
-(setq! org-directory "~/notes/org/");  ; Why: central location for all Org files.
+(setq! org-directory "~/notes/org/")
 
 (after! org
   (require 'org-tempo)
-  (add-hook! 'org-mode-hook #'+org-pretty-mode)
+  ;; Doom writes the marker option with setq and toggles entities on each call.
+  (add-hook! 'org-mode-hook
+    (unless (bound-and-true-p +org-pretty-mode)
+      (make-local-variable 'org-hide-emphasis-markers)
+      (+org-pretty-mode 1)))
 
   ;; Inline images
   (setq! org-startup-with-inline-images t
         org-display-remote-inline-images 'cache
         org-image-actual-width 600))
 
-(setq! org-roam-directory "~/notes/org/roam");  ; Why: separate directory for Org Roam notes to keep them organized.
+(setq! org-roam-directory "~/notes/org/roam")
 
-(after! org-roam
-  (when (fboundp 'org-roam-db-autosync-mode)
-    (org-roam-db-autosync-mode 1)))  ;; Enables automatic sync
-
+;; Doom's +roam hook owns autosync and defers the initial database scan.
 (use-package! org-roam-ui
   :after org-roam
   :commands org-roam-ui-mode
