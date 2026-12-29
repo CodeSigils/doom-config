@@ -13,6 +13,14 @@ mkdir -p "$fixture"
 tar --exclude=.git --exclude=.open-mem -cf - . | tar -xf - -C "$fixture"
 git -C "$fixture" init -q
 git -C "$fixture" add .
+# A fresh index loses tracked files matching ignore rules, such as the ##
+# Markdown snippet. Preserve only those exceptions present in the source.
+git ls-files --cached --ignored --exclude-standard -z |
+  while IFS= read -r -d '' path; do
+    if [[ -e "$fixture/$path" || -L "$fixture/$path" ]]; then
+      git -C "$fixture" --literal-pathspecs add -f -- "$path"
+    fi
+  done
 
 printf '=== Python compilation ===\n'
 python3 -m compileall -q "$fixture/scripts"
@@ -42,6 +50,33 @@ printf '=== Source lookup against a minimal Doom checkout ===\n'
   bash scripts/ai-context.sh --lookup '+format-with' | grep -F 'format/config.el:1:' >/dev/null
   bash scripts/ai-context.sh --module editor/format | grep -F 'format/config.el' >/dev/null
   expect_failure "invalid module path" bash scripts/ai-context.sh --module ../lisp
+)
+
+printf '=== Hook dispatcher and partial staging ===\n'
+(
+  cd "$fixture"
+  bash scripts/install-hooks.sh
+  # The staged tree includes packages.el with its declaration header.
+  .git/hooks/pre-commit >"$temp_root/output" 2>&1 || { cat "$temp_root/output"; exit 1; }
+  cp sections/input.el "$temp_root/input.el"
+  # Keep the purpose comment on line two so only the cookie check fails.
+  sed '1s/lexical-binding: t/lexical-binding: nil/' "$temp_root/input.el" >sections/input.el
+  git add sections/input.el
+  cp "$temp_root/input.el" sections/input.el
+  expect_failure "staged missing cookie survives unstaged fix" .git/hooks/pre-commit
+  grep -F 'sections/input.el: Missing lexical-binding cookie' "$temp_root/output" >/dev/null
+  git add sections/input.el
+  printf '\nActive example: %s\n' 'doom clean' >>README.md
+  .git/hooks/pre-commit >/dev/null 2>&1
+  git add README.md
+  sed -i '$d' README.md
+  expect_failure "staged stale guidance survives unstaged fix" .git/hooks/pre-commit
+  grep -F 'STALE: README.md' "$temp_root/output" >/dev/null
+  git add README.md
+  printf '%s\n' 'printf "dispatcher refreshed\\n"' >scripts/pre-commit-hook.sh
+  .git/hooks/pre-commit >"$temp_root/output" 2>&1
+  grep -F 'dispatcher refreshed' "$temp_root/output" >/dev/null
+  git restore --worktree scripts/pre-commit-hook.sh
 )
 
 printf '=== Stale-guidance suppression contract ===\n'

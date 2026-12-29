@@ -199,10 +199,10 @@ registered workflow tools are:
 | :------------------------- | :------------------------------------------------------------------ | :-------------------------------------------------------------- |
 | `check-stale-patterns.sh`  | Run documentation, script, domain, and section inventory validation | Before committing documentation or scripts                      |
 | `validate-docs.py`         | Run all doc-health checks (full list: AGENTS.md > Drift Prevention) | Called by `check-stale-patterns.sh`                             |
-| `run-offline-contracts.sh` | Exercise documentation contracts                                    | Before committing script changes                                |
+| `run-offline-contracts.sh` | Test source lookups, hooks and documentation contracts              | Before committing script changes                                |
 | `ai-context.sh`            | Find definitions and modules or report diagnostics                  | `--lookup SYMBOL`, `--module CATEGORY/NAME` or optional context |
-| `install-hooks.sh`         | Install the pre-commit hook into `.git/hooks/pre-commit`            | After cloning fresh or when hook script changes                 |
-| `pre-commit-hook.sh`       | Canonical pre-commit hook source (installed by install-hooks.sh)    | Automatically on every commit (via git hook)                    |
+| `install-hooks.sh`         | Install the dispatcher and back up the previous hook                | `bash scripts/install-hooks.sh` in a trusted clone              |
+| `pre-commit-hook.sh`       | Validate a temporary snapshot of staged content                     | Automatically on every commit (via git hook)                    |
 
 ## Skill Script Conventions
 

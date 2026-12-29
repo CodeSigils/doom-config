@@ -4,29 +4,32 @@
 # Run from repo root or any subdirectory.
 set -euo pipefail
 
-# Resolve repo root from script location
-SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-
-HOOK_SRC="$SCRIPT_DIR/pre-commit-hook.sh"
-HOOK_DST="$REPO_ROOT/.git/hooks/pre-commit"
-
-if [ ! -d "$REPO_ROOT/.git" ]; then
-    printf 'ERROR: %s is not inside a git repository.\n' "$REPO_ROOT" >&2
+# shellcheck source=scripts/config.sh
+. "$(dirname "$0")/config.sh"
+cd "$REPO_ROOT"
+if [[ ! -e .git || ! -f scripts/pre-commit-hook.sh ]]; then
+    printf 'Missing repository or hook implementation.\n' >&2
+    exit 1
+fi
+if git config --get core.hooksPath >/dev/null; then
+    printf 'Custom core.hooksPath configured. Review it before installing.\n' >&2
     exit 1
 fi
 
-if [ ! -f "$HOOK_SRC" ]; then
-    printf 'ERROR: Source hook %s not found.\n' "$HOOK_SRC" >&2
-    exit 1
+hook=$(git rev-parse --git-path hooks/pre-commit)
+mkdir -p "$(dirname "$hook")"
+dispatcher=$(mktemp "$hook.new.XXXXXXXX")
+trap 'rm -f "$dispatcher"' EXIT
+printf '%s\n' '#!/usr/bin/env bash' 'exec bash scripts/pre-commit-hook.sh' >"$dispatcher"
+chmod 755 "$dispatcher"
+if [[ -f "$hook" && -x "$hook" ]] && cmp -s "$dispatcher" "$hook"; then
+    printf 'Hook dispatcher is current.\n'
+    exit 0
 fi
-
-if [ -f "$HOOK_DST" ] && [ ! -L "$HOOK_DST" ]; then
-    printf 'Backing up existing hook to %s.bak\n' "$HOOK_DST"
-    cp "$HOOK_DST" "$HOOK_DST.bak"
+if [[ -e "$hook" || -L "$hook" ]]; then
+    backup=$(mktemp -d "$hook.backup.XXXXXXXX")
+    cp -Pp "$hook" "$backup/pre-commit"
+    printf 'Previous hook saved to %s/pre-commit\n' "$backup"
 fi
-
-cp "$HOOK_SRC" "$HOOK_DST"
-chmod +x "$HOOK_DST"
-printf 'Installed pre-commit hook at %s\n' "$HOOK_DST"
-printf '  (source: %s)\n' "$HOOK_SRC"
+mv -f "$dispatcher" "$hook"
+printf 'Installed dispatcher at %s\n' "$hook"

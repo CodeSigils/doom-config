@@ -105,7 +105,7 @@ jobs:
 
   docs-and-contracts:
     needs: changes
-    if: needs.changes.outputs.docs == 'true' || needs.changes.outputs.scripts == 'true'
+    if: needs.changes.outputs.docs == 'true' || needs.changes.outputs.scripts == 'true' || needs.changes.outputs.elisp == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -130,6 +130,8 @@ jobs:
       - name: Mypy
         if: needs.changes.outputs.scripts == 'true'
         run: mypy scripts/
+      - name: Install documentation parser
+        run: python3 -m pip install --disable-pip-version-check PyYAML==6.0.3
       - name: Validate documentation
         run: bash scripts/check-stale-patterns.sh
       - name: Prettier check Markdown
@@ -178,6 +180,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y emacs-nox
+      - name: Test Greek input toggle
+        run: emacs -Q --batch -l sections/input.el -l tests/input-tests.el -f ert-run-tests-batch-and-exit
       - name: Check changed Elisp parentheses
         env:
           ELISP_FILES: ${{ needs.changes.outputs.elisp_files }}
@@ -186,6 +190,6 @@ jobs:
           mapfile -t files < <(printf '%s' "$ELISP_FILES" | base64 --decode)
           for file in "${files[@]}"; do
             [[ -f "$file" ]] || continue
-            emacs --batch "$file" \
+            emacs -Q --batch "./$file" \
               --eval '(progn (check-parens) (message "check-parens OK"))'
           done

@@ -37,6 +37,14 @@ or upstream Doom/Emacs/package vulnerabilities should be directed upstream when
 appropriate, but configuration patterns in this repo that create exposure are in
 scope.
 
+## Local validation trust
+
+Install the dispatcher only in a trusted clone. It runs the current checkout's
+hook and executes validation code from the Git index. Review changes to both
+before committing, especially after switching branches. The temporary snapshot
+isolates staged content from unstaged edits. It does not sandbox code.
+CI independently validates Elisp changes and documentation.
+
 ## Handling
 
 - Suspected credential exposure should be treated as an incident: stop use,

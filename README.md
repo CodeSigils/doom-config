@@ -4,7 +4,7 @@
 [![CI](https://github.com/CodeSigils/doom-config/actions/workflows/ci.yml/badge.svg)](https://github.com/CodeSigils/doom-config/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/CodeSigils/doom-config/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/CodeSigils/doom-config/actions/workflows/github-code-scanning/codeql)
 
-See [SECURITY.md](SECURITY.md) for vulnerability reporting and security scope.
+See [SECURITY.md](SECURITY.md) for private reporting, security scope and checkout trust.
 
 My personal Doom Emacs configuration for Org, GTD and software development.
 It uses Company for completion and organizes the Emacs Lisp by feature.
@@ -67,6 +67,15 @@ flowchart LR
 
 Illustrative workflow. Authoritative details: [Agent Workflow](AGENTS.md#agent-workflow).
 
+## Local validation
+
+In a trusted clone with Bash, Git, Python 3 and PyYAML available, run
+`bash scripts/install-hooks.sh` once. The installer backs up the previous hook
+and installs a dispatcher. Review existing custom hooks before replacing them.
+The dispatcher follows changes to `scripts/pre-commit-hook.sh`. It validates
+a temporary copy of the staged tree, including partially staged files.
+To check unstaged documentation, use `bash scripts/check-stale-patterns.sh`.
+
 ## Agent Script Awareness
 
 All repo scripts live under `scripts/`. The canonical reference for every script -- purpose, invocation, and when to run
@@ -98,9 +107,10 @@ Run the network-free contracts before committing script changes:
 scripts/run-offline-contracts.sh
 ```
 
-CI runs documentation validation for Markdown, snippet, or script changes, offline contracts for script changes,
-ShellCheck for shell-script changes, and `check-parens` for changed `.el` files. Workflow-file changes enable all
-classifications; the Elisp job checks any changed `.el` files. Snippet-only changes run documentation validation.
+CI validates documentation for Markdown, snippets, Elisp and script changes.
+It runs offline contracts for scripts, ShellCheck for shell changes, and
+`check-parens` plus the input test for Elisp. Workflow edits enable all jobs
+and check every tracked Elisp file.
 
 ## Notable Enabled Modules
 
