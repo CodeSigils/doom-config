@@ -31,7 +31,7 @@ jobs:
           set -euo pipefail
           bash scripts/install-hooks.sh
           message="$RUNNER_TEMP/proposed message"
-          printf 'Update documentation\n\nCo-authored-by: Pat <pat@example.invalid>\n' > "$message"
+          printf 'Fix reports generated with Python\n\nCo-authored-by: Devin Smith <devin.smith@example.invalid>\n' > "$message"
           git hook run commit-msg -- "$message"
           printf 'Generated with Codex\n' > "$message"
           if git hook run commit-msg -- "$message"; then

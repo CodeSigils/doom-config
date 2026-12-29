@@ -85,15 +85,15 @@ See [Agent Workflow](AGENTS.md#agent-workflow) for the full procedure.
 In a trusted clone with Bash, Git, Python 3, PyYAML and uv, run
 `bash scripts/install-hooks.sh`. Review existing custom hooks first. The
 installer backs up replaced hooks and refuses a custom `core.hooksPath`.
-It downloads [ai-repo-sanitize v0.2.0](https://github.com/CodeSigils/ai-repo-sanitize/releases/tag/v0.2.0)
+It downloads [ai-repo-sanitize v0.3.0](https://github.com/CodeSigils/ai-repo-sanitize/releases/tag/v0.3.0)
 at a pinned commit into the clone's Git directory. Run it again after a
 pin change or if the local tool is missing. Normal commits work offline.
 
 - `pre-commit` follows `scripts/pre-commit-hook.sh` and validates a temporary
   copy of the staged tree, including partially staged files.
 - `commit-msg` checks the proposed message for known AI co-author and branding
-  patterns. Review any match, including possible human name collisions.
-  Fix the message before retrying. Existing commits stay untouched.
+  patterns. Review any match and preserve legitimate human credit. CI checks
+  the full history reachable from the event. Neither check rewrites history.
 
 To check unstaged documentation, use `bash scripts/check-stale-patterns.sh`.
 
