@@ -3,20 +3,8 @@ name: CI
 on:
   push:
     branches: [master]
-    paths:
-      - "**/*.md"
-      - "**/*.el"
-      - "scripts/**"
-      - ".github/workflows/**"
-      - "snippets/**"
   pull_request:
     branches: [master]
-    paths:
-      - "**/*.md"
-      - "**/*.el"
-      - "scripts/**"
-      - ".github/workflows/**"
-      - "snippets/**"
 
 permissions:
   contents: read
@@ -26,6 +14,38 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  attribution:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.11.7"
+          enable-cache: false
+      - name: Check the installed hook and all commits reachable from this event
+        run: |
+          set -euo pipefail
+          bash scripts/install-hooks.sh
+          message="$RUNNER_TEMP/proposed message"
+          printf 'Update documentation\n\nCo-authored-by: Pat <pat@example.invalid>\n' > "$message"
+          git hook run commit-msg -- "$message"
+          printf 'Generated with Codex\n' > "$message"
+          if git hook run commit-msg -- "$message"; then
+            echo "The hook accepted attributed text." >&2
+            exit 1
+          fi
+          # The sanitizer scans every ref. Exclude unrelated remote branches
+          # while retaining the complete ancestry of the push or PR merge.
+          history="$RUNNER_TEMP/history"
+          git init -q -b initial "$history"
+          git -C "$history" fetch -q --no-tags "$GITHUB_WORKSPACE" HEAD:refs/heads/event
+          git -C "$history" symbolic-ref HEAD refs/heads/event
+          .git/attribution/bin/ai-repo-sanitize check --path "$history"
+
   changes:
     runs-on: ubuntu-latest
     timeout-minutes: 5

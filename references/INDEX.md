@@ -111,8 +111,9 @@ This Doom install lives at `~/.config/emacs/`. Key directories:
 
 This repository's security reporting scope and handling expectations live in
 [`SECURITY.md`](../SECURITY.md). It covers config/script/CI/agent-guidance
-risks in this repo, including trust in the checkout used by the [hook dispatcher](../README.md#local-validation); upstream Doom/Emacs/package vulnerabilities should be
-reported upstream when appropriate.
+risks, including the [local hooks](../README.md#local-validation), sanitizer
+pin and protected branch. Report upstream Doom/Emacs/package vulnerabilities
+upstream when appropriate.
 
 ## 3. Module Documentation
 

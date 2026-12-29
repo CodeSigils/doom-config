@@ -82,11 +82,19 @@ See [Agent Workflow](AGENTS.md#agent-workflow) for the full procedure.
 
 ## Local validation
 
-In a trusted clone with Bash, Git, Python 3 and PyYAML available, run
-`bash scripts/install-hooks.sh` once. The installer backs up the previous hook
-and installs a dispatcher. Review existing custom hooks before replacing them.
-The dispatcher follows changes to `scripts/pre-commit-hook.sh`. It validates
-a temporary copy of the staged tree, including partially staged files.
+In a trusted clone with Bash, Git, Python 3, PyYAML and uv, run
+`bash scripts/install-hooks.sh`. Review existing custom hooks first. The
+installer backs up replaced hooks and refuses a custom `core.hooksPath`.
+It downloads [ai-repo-sanitize v0.2.0](https://github.com/CodeSigils/ai-repo-sanitize/releases/tag/v0.2.0)
+at a pinned commit into the clone's Git directory. Run it again after a
+pin change or if the local tool is missing. Normal commits work offline.
+
+- `pre-commit` follows `scripts/pre-commit-hook.sh` and validates a temporary
+  copy of the staged tree, including partially staged files.
+- `commit-msg` checks the proposed message for known AI co-author and branding
+  patterns. Review any match, including possible human name collisions.
+  Fix the message before retrying. Existing commits stay untouched.
+
 To check unstaged documentation, use `bash scripts/check-stale-patterns.sh`.
 
 ## Behavioral tests
@@ -122,6 +130,9 @@ See the [script inventory](.agents/skills/doom-emacs/SKILL.md#scripts) for
 entry points, [Agent Workflow](AGENTS.md#agent-workflow) for required checks
 and [documentation ownership](references/drift-prevention.md) for what they cover.
 
+Every pull request targeting `master` and every push to it runs the attribution
+check on the full ancestry of the tested commit, independent of changed paths.
+The protected branch requires a current pull request and passing checks.
 CI validates documentation for Markdown, snippets, Elisp and script changes.
 It runs offline contracts for scripts, ShellCheck for shell changes, and
 `check-parens` plus the input test for Elisp. When a workflow changes or the

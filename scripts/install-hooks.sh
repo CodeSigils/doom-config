@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# install-hooks.sh: Install pre-commit hook into .git/hooks/.
+# install-hooks.sh: Install the staged-tree and commit-message hooks.
 # Usage: bash scripts/install-hooks.sh
 # Run from repo root or any subdirectory.
 set -euo pipefail
@@ -16,20 +16,42 @@ if git config --get core.hooksPath >/dev/null; then
     exit 1
 fi
 
-hook=$(git rev-parse --git-path hooks/pre-commit)
-mkdir -p "$(dirname "$hook")"
-dispatcher=$(mktemp "$hook.new.XXXXXXXX")
-trap 'rm -f "$dispatcher"' EXIT
-printf '%s\n' '#!/usr/bin/env bash' 'exec bash scripts/pre-commit-hook.sh' >"$dispatcher"
-chmod 755 "$dispatcher"
-if [[ -f "$hook" && -x "$hook" ]] && cmp -s "$dispatcher" "$hook"; then
-    printf 'Hook dispatcher is current.\n'
-    exit 0
-fi
-if [[ -e "$hook" || -L "$hook" ]]; then
-    backup=$(mktemp -d "$hook.backup.XXXXXXXX")
-    cp -Pp "$hook" "$backup/pre-commit"
-    printf 'Previous hook saved to %s/pre-commit\n' "$backup"
-fi
-mv -f "$dispatcher" "$hook"
-printf 'Installed dispatcher at %s\n' "$hook"
+# ai-repo-sanitize v0.2.0. Keep the executable private to this clone.
+source_url=git+https://github.com/CodeSigils/ai-repo-sanitize@dd8a29f69170487cab0ead415e6c4d80975d13ba
+guard="$(git rev-parse --path-format=absolute --git-common-dir)/attribution"
+export UV_TOOL_DIR="$guard/tools" UV_TOOL_BIN_DIR="$guard/bin"
+uv tool install --quiet "$source_url"
+"$guard/bin/ai-repo-sanitize" --version
+
+install_dispatcher() (
+    local name=$1 hook dispatcher backup
+    hook=$(git rev-parse --git-path "hooks/$name")
+    mkdir -p "$(dirname "$hook")"
+    dispatcher=$(mktemp "$hook.new.XXXXXXXX")
+    trap 'rm -f "$dispatcher"' EXIT
+    cat >"$dispatcher"
+    chmod 755 "$dispatcher"
+    if [[ -f "$hook" && ! -L "$hook" && -x "$hook" ]] && cmp -s "$dispatcher" "$hook"; then
+        printf '%s dispatcher is current.\n' "$name"
+        return
+    fi
+    if [[ -e "$hook" || -L "$hook" ]]; then
+        backup=$(mktemp -d "$hook.backup.XXXXXXXX")
+        cp -Pp "$hook" "$backup/$name"
+        printf 'Previous hook saved to %s/%s\n' "$backup" "$name"
+    fi
+    mv -f "$dispatcher" "$hook"
+    printf 'Installed dispatcher at %s\n' "$hook"
+)
+
+install_dispatcher pre-commit <<'HOOK'
+#!/usr/bin/env bash
+exec bash scripts/pre-commit-hook.sh
+HOOK
+
+install_dispatcher commit-msg <<'HOOK'
+#!/usr/bin/env bash
+set -euo pipefail
+common=$(git rev-parse --git-common-dir)
+exec "$common/attribution/bin/ai-repo-sanitize" check --message-file "$1"
+HOOK
