@@ -9,8 +9,6 @@
 ;; primitives like `window-split'.
 (setq! switch-to-buffer-obey-display-actions t)
 
-(winner-mode 1)
-
 (defun user/split-window-sensibly (&optional window)
   "Prefer side-by-side splits, then fall back to below splits."
   (let ((window (or window (selected-window))))
@@ -66,12 +64,13 @@ Saves last geometry on exit so Emacs remembers your manual resizes."
   (when (display-graphic-p)
     (let ((params `((width . ,(frame-pixel-width))
                     (height . ,(frame-pixel-height)))))
+      (make-directory (file-name-directory user/frame-geometry-file) t)
       (with-temp-file user/frame-geometry-file
         (insert (prin1-to-string params))))))
 
 ;; Remember frame size across restarts
-(add-hook 'kill-emacs-hook #'user/save-frame-geometry)
+(add-hook! 'kill-emacs-hook #'user/save-frame-geometry)
 
-(setq! initial-frame-alist
-      (append '((top . 1) (left . 1))
-              (user/initial-frame-size)))
+;; Preserve unrelated frame parameters supplied by Emacs or the host.
+(dolist (parameter (append '((top . 1) (left . 1)) (user/initial-frame-size)))
+  (setf (alist-get (car parameter) initial-frame-alist) (cdr parameter)))

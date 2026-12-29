@@ -1,11 +1,13 @@
 # Frame geometry
 
 `sections/navigation.el` owns this configuration's frame sizing. On graphical
-Emacs exit it saves the selected frame's native pixel width and height to
+Emacs exit it creates the data directory if needed and saves the selected frame's native pixel width and height to
 `.frame-geometry` in the user's Doom data directory. On startup it reads those values and
 converts them to `text-pixels` frame parameters, subtracting the current
 frame's non-text area. Invalid or absent saved data falls back to defaults
-chosen by display width. Terminal exits do not save geometry.
+chosen by display width. Only `top`, `left`, `width` and `height` are updated
+in `initial-frame-alist`, preserving unrelated parameters such as fringe
+widths. Terminal exits do not save geometry.
 
 Native frame pixels and text-area pixels are different: the native size can
 include internal frame elements such as fringes. It does not necessarily
@@ -18,7 +20,8 @@ the frame is displayed. See the [research record](frame-geometry-research.md)
 for the observed failure and verification. The installed Emacs documentation
 for `frame-pixel-width`, `frame-text-width`, and `initial-frame-alist` and
 [GNU's size parameters reference](https://www.gnu.org/software/emacs/manual/html_node/elisp/Size-Parameters.html)
-describe the underlying units.
+describe the underlying units. For Emacs 30.2, see the `Size Parameters` node
+in the [manual source](https://github.com/emacs-mirror/emacs/blob/emacs-30.2/doc/lispref/frames.texi).
 
 ## Verify changes
 
