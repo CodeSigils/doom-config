@@ -3,6 +3,24 @@
 (require 'ert)
 (require 'cl-lib)
 
+(ert-deftest user-test/javascript-and-typescript-file-modes ()
+  ;; Let file association select the mode. Explicit mode activation would
+  ;; hide a missing .ts association or a broken autoload.
+  (dolist (case '(("sample.ts" . typescript-mode) ("sample.js" . js-mode)))
+    (with-temp-buffer
+      (let ((buffer-file-name (expand-file-name (car case) temporary-file-directory)))
+        (set-auto-mode))
+      (should (eq major-mode (cdr case)))
+      ;; Hidden test buffers can be skipped by globalized minor modes.
+      (yas-minor-mode 1)
+      (insert "clg")
+      (let ((this-command 'yas-expand))
+        (should (yas-expand)))
+      (should (equal (buffer-string) "console.log()"))
+      (when (eq major-mode 'typescript-mode)
+        (dolist (key '("int" "type" "log"))
+          (should (member key (yas-active-keys))))))))
+
 (ert-deftest user-test/markdown-delimiters ()
   (dolist (mode '(markdown-mode gfm-mode))
     (dolist (pair '(("`" . "`") ("[link](" . ")")))

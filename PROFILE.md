@@ -33,27 +33,27 @@ This is a summary. The source of truth is `init.el`, `config.el` (loader with un
 
 From `init.el`:
 
-| Category      | Enabled Modules (with flags)                                        |
-| ------------- | ------------------------------------------------------------------- |
-| `:completion` | `(company +childframe +tng)`, `vertico`                             |
-| `:ui`         | `doom`, `doom-dashboard`, `hl-todo`, `indent-guides`, `modeline`,   |
-|               | `ophints`, `(popup +all +defaults)`, `smooth-scroll`,               |
-|               | `(vc-gutter +pretty)`, `vi-tilde-fringe`, `window-select`,          |
-|               | `workspaces`, `zen`                                                 |
-| `:editor`     | `(evil +everywhere)`, `file-templates`, `fold`, `(format +onsave)`, |
-|               | `snippets`, `(whitespace +guess +trim)`, `word-wrap`                |
-| `:emacs`      | `(dired +icons +dirvish)`, `electric`, `eww`, `(ibuffer +icons)`,   |
-|               | `tramp`, `undo`, `vc`                                               |
-| `:term`       | `vterm`                                                             |
-| `:checkers`   | `syntax`                                                            |
-| `:tools`      | `ansible`, `direnv`, `docker`, `(eval +overlay)`, `lookup`,         |
-|               | `(lsp +eglot)`, `magit`, `pdf`, `tree-sitter`                       |
-| `:os`         | `(:if (featurep :system 'macos) macos)` — conditional               |
-| `:lang`       | `data`, `emacs-lisp`, `(go +lsp)`, `json`, `latex`, `markdown`,     |
-|               | `(org +roam +dragndrop)`, `(python +lsp)`, `(sh +zsh +lsp)`,        |
-|               | `(yaml +lsp)`                                                       |
-| `:app`        | `everywhere`                                                        |
-| `:config`     | `(default +bindings +smartparens)`                                  |
+| Category      | Enabled Modules (with flags)                                                  |
+| ------------- | ----------------------------------------------------------------------------- |
+| `:completion` | `(company +childframe +tng)`, `vertico`                                       |
+| `:ui`         | `doom`, `doom-dashboard`, `hl-todo`, `indent-guides`, `modeline`,             |
+|               | `ophints`, `(popup +all +defaults)`, `smooth-scroll`,                         |
+|               | `(vc-gutter +pretty)`, `vi-tilde-fringe`, `window-select`,                    |
+|               | `workspaces`, `zen`                                                           |
+| `:editor`     | `(evil +everywhere)`, `file-templates`, `fold`, `(format +onsave)`,           |
+|               | `snippets`, `(whitespace +guess +trim)`, `word-wrap`                          |
+| `:emacs`      | `(dired +icons +dirvish)`, `electric`, `eww`, `(ibuffer +icons)`,             |
+|               | `tramp`, `undo`, `vc`                                                         |
+| `:term`       | `vterm`                                                                       |
+| `:checkers`   | `syntax`                                                                      |
+| `:tools`      | `ansible`, `direnv`, `docker`, `(eval +overlay)`, `lookup`,                   |
+|               | `(lsp +eglot)`, `magit`, `pdf`, `tree-sitter`                                 |
+| `:os`         | `(:if (featurep :system 'macos) macos)` — conditional                         |
+| `:lang`       | `data`, `emacs-lisp`, `(go +lsp)`, `javascript`, `json`, `latex`, `markdown`, |
+|               | `(org +roam +dragndrop)`, `(python +lsp)`, `(sh +zsh +lsp)`,                  |
+|               | `(yaml +lsp)`                                                                 |
+| `:app`        | `everywhere`                                                                  |
+| `:config`     | `(default +bindings +smartparens)`                                            |
 
 ## Packages Installed (from packages.el)
 

@@ -76,6 +76,29 @@ The dispatcher follows changes to `scripts/pre-commit-hook.sh`. It validates
 a temporary copy of the staged tree, including partially staged files.
 To check unstaged documentation, use `bash scripts/check-stale-patterns.sh`.
 
+## Behavioral tests
+
+Run these commands from the repository root. CI runs the portable input test.
+Run the snippet tests separately with
+installed Yasnippet and just this checkout's templates. For the integration
+suite, start a separate Emacs after syncing Doom. Load the three test files
+and run `M-x ert RET ^user-test/ RET`.
+
+```sh
+emacs -Q --batch -l sections/input.el -l tests/input-tests.el -f ert-run-tests-batch-and-exit
+emacs -Q --batch -L "$HOME/.config/emacs/.local/straight/repos/yasnippet" \
+  -l tests/snippet-tests.el --eval '(yas-load-directory (expand-file-name "snippets"))' \
+  -f ert-run-tests-batch-and-exit
+EMACS_SERVER_NAME="doom-tests-$$" emacs -l "$PWD/tests/input-tests.el" -l "$PWD/tests/doom-tests.el" -l "$PWD/tests/snippet-tests.el"
+```
+
+The Doom tests check Markdown file candidates and delimiters, geometry storage,
+split priority, keybindings in active modes, Jinx scope, Org completion and
+display settings, formatter mappings and
+[file associations, snippet inheritance and expansion](references/snippet-validation.md#registration-findings).
+The file association test uses `set-auto-mode` in temporary buffers. Also [exercise affected workflows](.agents/skills/doom-emacs/domains/TROUBLESHOOTING.md#workflow-smoke-checks)
+for save behavior, live servers and graphical placement.
+
 ## Agent Script Awareness
 
 All repo scripts live under `scripts/`. The canonical reference for every script -- purpose, invocation, and when to run
@@ -131,8 +154,8 @@ Not currently enabled: Doom's `mu4e`, `irc`, `rss`, `rest`, `web`, `treemacs`, `
 - **Org mode** — org-roam, org-roam-ui, and org-tempo (`<s` Tab for src blocks)
 - **Popup targets** — targeted rules for help, apropos, warnings, backtraces, messages, completions, compilation/shell
   command output, and `*doom:*` buffers
-- **Snippets** — Yasnippet snippets live under `snippets/<major-mode>/`; the TypeScript snippets inherit JavaScript
-  snippets through `.yas-parents`
+- **[TypeScript editing](references/environment-setup.md#javascript-and-typescript)** — `.ts` opens in `typescript-mode` and uses Prettier on save. JavaScript uses `js-mode`.
+- **Snippets** — see the [template inventory](references/yasnippets.md#snippet-inventory) and [JavaScript and TypeScript inheritance](references/yasnippets.md#inheritance)
 - **Defensive setup** — `fboundp` guards on optional packages, `delete-by-moving-to-trash` globally
 
 ## Optional System Dependencies

@@ -16,15 +16,15 @@ report missing tools without assuming every `doom doctor` warning needs a fix.
 
 For the current setup, useful checks include:
 
-| Enabled workflow                | Check before setup                                          | Expected behavior                                                  |
-| ------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------ |
+| Enabled workflow                | Check before setup                                             | Expected behavior                                                  |
+| ------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------ |
 | Go, Python, shell, YAML LSP     | An Eglot-compatible server for each language (Go uses `gopls`) | Server connects and offers relevant features in a project buffer   |
-| Python formatting               | `ruff` visible to Emacs                                     | Saving a Python file formats it with Ruff                          |
-| Markdown formatting and preview | `prettier`; `marked` and a graphical browser for preview    | Formatting and preview work in their respective workflows          |
-| Jinx                            | Enchant and the requested dictionaries                      | Corrections work for the configured languages; see [Jinx](jinx.md) |
-| Org and Org-roam                | Configured notes directories and a usable Org-roam database | A disposable node can be indexed and found                         |
-| vterm, PDF, tree-sitter         | Installed module prerequisites and build support            | The particular terminal, PDF or parsing workflow works             |
-| Ansible, Docker, direnv         | Relevant executables for the features actually used         | Their enabled integrations work when invoked                       |
+| Python formatting               | `ruff` visible to Emacs                                        | Saving a Python file formats it with Ruff                          |
+| Markdown formatting and preview | `prettier`; `marked` and a graphical browser for preview       | Formatting and preview work in their respective workflows          |
+| Jinx                            | Enchant and the requested dictionaries                         | Corrections work for the configured languages; see [Jinx](jinx.md) |
+| Org and Org-roam                | Configured notes directories and a usable Org-roam database    | A disposable node can be indexed and found                         |
+| vterm, PDF, tree-sitter         | Installed module prerequisites and build support               | The particular terminal, PDF or parsing workflow works             |
+| Ansible, Docker, direnv         | Relevant executables for the features actually used            | Their enabled integrations work when invoked                       |
 
 Doom does not install external language servers just because `+lsp` is enabled.
 Inspect the installed Eglot server list and the relevant module README before
@@ -65,6 +65,30 @@ and server or formatter, test surface, observed result, and any checks not
 performed. Redact user file contents and paths as appropriate. Keep a successful
 dependency lookup, an LSP connection, and a completed editor workflow as separate
 observations; do not infer one from another.
+
+### JavaScript and TypeScript
+
+For ordinary `.ts` editing, this checkout enables plain `javascript` under
+`:lang`. Doom supplies a pinned `typescript-mode` and `nodejs-repl`.
+Keep the module in charge of file association. A private `auto-mode-alist`
+rule or a second package declaration can conceal a stale profile.
+
+- **Basic editing.** The [Doom module at the installed revision](https://github.com/doomemacs/core/blob/ac649cce2abd1eb9d6d3f161928f9a7665b63310/modules/lang/javascript/README.org)
+  provides a plain mode without native grammar installation. Check
+  `modules/lang/javascript/config.el` and `packages.el` after upgrades.
+  The [typescript-mode maintainers](https://github.com/emacs-typescript/typescript.el)
+  describe its limited ongoing development. Expect basic highlighting and indentation.
+- **Language services.** Add `+lsp` only for requested language services
+  after checking an Eglot-compatible server in the target project. The
+  existing `:tools (lsp +eglot)` does not activate this language by itself.
+
+Checked on 2026-12-29 with Doom `ac649cce` and Emacs 30.2. After sync,
+a fresh session opened disposable `.ts` and `.js` files in the expected
+modes. Prettier formatted a TypeScript file on save. See the
+[snippet checks](snippet-validation.md#registration-findings) for expansion.
+The module's `doctor.el` warns about reduced TypeScript support and missing
+JSX/TSX support without `+tree-sitter`. Those warnings describe the chosen
+feature set. Reassess if the workflow changes.
 
 ## Notes and recovery
 
