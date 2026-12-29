@@ -49,7 +49,7 @@ From `init.el`:
 | `:tools`      | `ansible`, `direnv`, `docker`, `(eval +overlay)`, `lookup`,         |
 |               | `(lsp +eglot)`, `magit`, `pdf`, `tree-sitter`                       |
 | `:os`         | `(:if (featurep :system 'macos) macos)` — conditional               |
-| `:lang`       | `data`, `emacs-lisp`, `json`, `latex`, `markdown`,                  |
+| `:lang`       | `data`, `emacs-lisp`, `(go +lsp)`, `json`, `latex`, `markdown`,     |
 |               | `(org +roam +dragndrop)`, `(python +lsp)`, `(sh +zsh +lsp)`,        |
 |               | `(yaml +lsp)`                                                       |
 | `:app`        | `everywhere`                                                        |

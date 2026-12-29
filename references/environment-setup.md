@@ -18,7 +18,7 @@ For the current setup, useful checks include:
 
 | Enabled workflow                | Check before setup                                          | Expected behavior                                                  |
 | ------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------ |
-| Python, shell, YAML LSP         | An Eglot-compatible server for each language                | Server connects and offers relevant features in a project buffer   |
+| Go, Python, shell, YAML LSP     | An Eglot-compatible server for each language (Go uses `gopls`) | Server connects and offers relevant features in a project buffer   |
 | Python formatting               | `ruff` visible to Emacs                                     | Saving a Python file formats it with Ruff                          |
 | Markdown formatting and preview | `prettier`; `marked` and a graphical browser for preview    | Formatting and preview work in their respective workflows          |
 | Jinx                            | Enchant and the requested dictionaries                      | Corrections work for the configured languages; see [Jinx](jinx.md) |
