@@ -9,40 +9,28 @@ correctly without guesswork.
 ```
 packages.el:  (package! example-package)
     ↓
-doom sync:    clones repo → builds → compiles → generates autoloads
+sections/<topic>.el: configure with use-package! or after!
     ↓
-config.el:    (use-package! example-package :config ...)
-    ↓
-Restart (or M-x doom/reload)
+check-parens → doom sync → doom doctor → restart and exercise the feature
 ```
 
 ---
 
 ## 1. Package Declaration with `package!`
 
-Every external package must be declared in `packages.el` with the `package!`
-macro before it can be installed.
-
-### Basic Syntax
-
-```elisp
-(package! some-package)
-```
-
-This installs from MELPA, ELPA, or Emacsmirror depending on where it's found.
-Doom pins all built-in packages to a specific commit. Extra packages outside
-that pin list resolve to their latest available version unless a `:recipe` or
-`:pin` is provided.
+Inspect the enabled modules' `packages.el` files and the core
+`lisp/packages.el` first. Declare extra packages or overrides in the
+private `packages.el`. The installed `package!` macro records metadata.
+Installation and builds occur during synchronization.
 
 ### Options
 
-| Option     | Purpose                                                     | Example                                    |
-| ---------- | ----------------------------------------------------------- | ------------------------------------------ |
-| `:recipe`  | Install from a specific source (git repo, local path, etc.) | `:recipe (:host github :repo "user/repo")` |
-| `:pin`     | Pin to a specific commit                                    | `:pin "1a2b3c4d"`                          |
-| `:disable` | Skip installation of a built-in package                     | `:disable t`                               |
-| `:branch`  | Use a specific branch (required if default != `master`)     | `:recipe (:branch "develop")`              |
-| `:files`   | Only use specific files from the repo                       | `:files ("*.el")`                          |
+| Option      | Use                                                                                       |
+| ----------- | ----------------------------------------------------------------------------------------- |
+| `:recipe`   | Select or override the source. Put `:branch` and `:files` inside the recipe.              |
+| `:pin`      | Request a specific revision. Check the effective pin before diagnosing an update.         |
+| `:disable`  | Disable a managed package and its Doom configuration blocks. Core packages are protected. |
+| `:built-in` | Account for a library provided by Emacs. See the installed macro for precedence.          |
 
 ### Recipe Format
 
@@ -68,74 +56,32 @@ https://github.com/radian-software/straight.el#the-recipe-format
 
 ### Lookup Reference
 
-| Action                    | Key / Command                            |
-| ------------------------- | ---------------------------------------- |
-| Jump to `package!` docs   | `C-h f package!` (in Emacs)              |
-| List installed packages   | `M-x list-packages`                      |
-| Show straight recipe info | `M-x straight-get-info-for-current`      |
-| Browse local repos        | `~/.config/emacs/.local/straight/repos/` |
+| Action                       | Key / Command                                                               |
+| ---------------------------- | --------------------------------------------------------------------------- |
+| Jump to `package!` docs      | `C-h f package!` (in Emacs)                                                 |
+| Inspect Doom packages        | `M-x doom/help-packages`                                                    |
+| Find framework configuration | `M-x doom/help-package-config`, then search the private sections separately |
+| Check the resolved library   | `M-x locate-library` and the source link in function help                   |
+| Browse local repos           | `~/.config/emacs/.local/straight/repos/`                                    |
 
 ---
 
-## 2. Package Configuration with `use-package!`
+## 2. Package configuration
 
-Configure packages in `config.el` using Doom's `use-package!` wrapper, not
-vanilla `use-package`.
+Use the matching feature section for `use-package!` or `after!`. See the
+[Doom API guide](../DOOM-API.md) for loading triggers and examples.
 
-```elisp
-(use-package! some-package
-  :defer t                    ;; load lazily (default for :commands, :mode, :hook)
-  :commands some-command      ;; autoload when this command is called
-  :hook (mode . some-hook)    ;; enable in specific modes
-  :init                       ;; runs before package loads
-  :config                     ;; runs after package loads
-  (setq! some-var value))
-```
+## 3. Synchronization
 
-Doom's `use-package!` differs from vanilla `use-package`:
+Follow [Agent Workflow](../AGENTS.md#agent-workflow) for required checks.
+The repository also requests sync for config-only edits. Consult
+`doom help sync` for the framework's own triggers and installed options.
 
-- It inherits Doom's deferral and autoload system via straight.el
-- Vanilla `use-package` can cause timing bugs because it doesn't understand
-  straight's deferred loading
-
-**Rule:** always use `use-package!` in `config.el`. If you see `use-package`
-(without `!`), it should be converted.
-
-See `DOOM-API.md` for full syntax and examples.
-
----
-
-## 3. The `doom sync` Pipeline
-
-After changing `packages.el`, `init.el`, or `config.el`, run:
-
-```sh
-doom sync
-```
-
-This is the single command that:
-
-1. Reads `packages.el` and resolves all `package!` declarations
-2. Clones missing repos via straight.el into `~/.config/emacs/.local/straight/repos/`
-3. Builds packages into `~/.config/emacs/.local/straight/build-<version>/`
-4. Byte-compiles `.el` files into `.elc`
-5. (With native-comp) generates `.eln` files
-6. Regenerates autoloads
-7. Syncs your selected profile
-
-### When to Run
-
-| Event                               | Required?                                         |
-| ----------------------------------- | ------------------------------------------------- |
-| Added a `package!` to `packages.el` | Yes                                               |
-| Removed a `package!`                | Yes                                               |
-| Changed `init.el` modules           | Yes                                               |
-| Changed `config.el` (config only)   | Yes, per `AGENTS.md`; reload or restart afterward |
-| Changed documentation files         | No                                                |
-
-**After `doom sync`, always run `doom doctor`** to catch errors.
-
----
+A sync reconciles packages, autoloads and the selected profile. Package builds
+depend on what changed. Native compilation of every package is not guaranteed.
+The installed CLI distinguishes `--rebuild`, `--aot`, `-u`, `-U` and `--gc`.
+Use ordinary sync for configuration changes. Do not add a blanket update or
+cleanup to a routine validation.
 
 ## 4. Updating Packages
 
@@ -149,6 +95,22 @@ Updates all installed packages after syncing. Inspect pins and local checkout
 changes first; consult `doom help sync` for this installed version.
 
 ### Framework Update
+
+Only upgrade on explicit request. First record the configuration and framework
+revisions (`git rev-parse HEAD` in each checkout), working-tree status and
+baseline `doom doctor` warnings. Preserve a uniquely named configuration backup
+including local edits. Record installed package revisions and dirty checkouts
+under `~/.config/emacs/.local/straight/repos/`, especially unpinned dependencies
+such as compat. Preserve their local work separately.
+
+If a workflow breaks, compare the affected layer to that baseline. A config
+backup restores only the configuration. For framework or package regressions,
+identify the exact previous revisions and obtain approval before restoring
+checkouts. Reconcile package pins before syncing again. Follow [package recovery](#package-recovery)
+and check the failed workflow in a fresh session. Notes and attachments have
+[separate recovery requirements](environment-setup.md#notes-and-recovery).
+
+For an approved upgrade, run
 
 ```sh
 doom upgrade
@@ -172,29 +134,21 @@ the installed `doom help gc` and affected local work before running it.
 
 ### How Pinning Works
 
-Doom pins every built-in package to a specific commit. Pins are read from
-`:pin` declarations in `packages.el` (via `package!` or `unpin!`) and
-merged with straight's lockfile mechanism. This ensures reproducible installs
-across `doom sync` runs.
+A package can be built into Emacs, pinned by Doom, explicitly unpinned,
+or managed through another recipe. Check the core, module and private
+declarations plus the installed revision. A custom recipe alone does not
+establish which revision is active.
 
-### Unpinning (`unpin!`)
+### Unpinning
 
-When a package needs a newer version than Doom pins (e.g., Jinx needing compat
-31+ when Doom pins compat to an older commit), unpin it in `packages.el`:
+Use `unpin!` in the private `packages.el` for a specific compatibility need.
+This configuration uses `(unpin! compat)` for [Jinx](jinx.md). The declaration
+removes the pin constraint. It does not itself fetch or install a revision.
+Check the actual source and exercise the dependent feature after changes.
 
-```elisp
-;; Unpin a single package
-(unpin! some-package)
-
-;; Unpin multiple
-(unpin! package-a package-b)
-
-;; Unpin everything (NOT recommended)
-(unpin! t)
-```
-
-Unpinning lets straight.el install the latest version from the package's
-default source instead of Doom's pinned commit.
+Checked 2026-12-29 against Doom `ac649cce`, specifically `package!` and
+`unpin!` in `lisp/doom-lib.el`, the compat declaration in `lisp/packages.el`
+and synchronization options in `lisp/cli/sync.el`. Recheck after upgrades.
 
 ### When to Re-pin
 
@@ -204,64 +158,26 @@ If a package update breaks compatibility, pin to a known-good commit:
 (package! some-package :pin "1a2b3c4d5e6f7890")
 ```
 
-### Detecting Pin Conflicts
+### Diagnosing a version mismatch
 
-| Symptom                                 | Likely Cause                              |
-| --------------------------------------- | ----------------------------------------- |
-| `doom sync` fails on a specific package | Pin conflicts with package's dependencies |
-| Package loads but feature is missing    | Package is pinned before a needed change  |
-| `doom doctor` reports "build broken"    | Pin incompatibility or missing dependency |
+A missing function can also indicate a disabled module, a load-order issue
+or an outdated build. Compare the loaded file and expected source before
+changing pins. Check the earliest sync or build error and the actual recipe.
 
----
+## 6. Inspecting straight checkouts
 
-## 6. straight.el Fundamentals
-
-Doom uses straight.el as its package manager. Key facts:
-
-| Directory                                          | Contents                         |
-| -------------------------------------------------- | -------------------------------- |
-| `~/.config/emacs/.local/straight/repos/`           | Full git clones of every package |
-| `~/.config/emacs/.local/straight/build-<version>/` | Version-specific package builds  |
-
-Because repos are full git clones, you can inspect local source:
+For example, inspect the installed Jinx checkout without changing it.
 
 ```sh
-# See what commit is checked out
-cd ~/.config/emacs/.local/straight/repos/jinx && git log --oneline -3
-
-# Check for local modifications
-cd ~/.config/emacs/.local/straight/repos/jinx && git status
+git -C ~/.config/emacs/.local/straight/repos/jinx rev-parse HEAD
+git -C ~/.config/emacs/.local/straight/repos/jinx status --short
 ```
 
----
+Source repositories can have limited history. Built-in libraries may have
+no straight checkout. Use the [source finder](INDEX.md#source-finder) to
+distinguish the loaded build from its source.
 
 ## 7. Troubleshooting
-
-### Package Not Found
-
-```
-Error: Cannot open load file: No such file or directory, <package>
-```
-
-**Check:** Is `(package! <package>)` in `packages.el`? Did you run `doom sync`?
-
-### Build Failed
-
-```
-Warning (straight): Failed to build <package>
-```
-
-**Check:** `doom doctor` for details. May be a network issue, missing
-dependency, or pin conflict.
-
-### `unpin!` Not Working
-
-```
-Unknown macro: unpin!
-```
-
-**Check:** `unpin!` must be in `packages.el`, not `config.el`. It's a
-`packages.el`-only macro.
 
 ### Package recovery
 
@@ -276,7 +192,7 @@ or rebuild should be chosen for the actual problem.
 If recovery requires removing a checkout, build tree, or resetting history,
 identify the exact target and any local changes first. Do not discard them
 without explicit authorization. After an approved recovery, run `doom doctor`
-and restart or reload as appropriate.
+and exercise the affected feature in a fresh session.
 
 ---
 
@@ -287,17 +203,17 @@ and restart or reload as appropriate.
 | File / Dir                                         | Purpose                                |
 | -------------------------------------------------- | -------------------------------------- |
 | `~/.config/doom/packages.el`                       | Package declarations (`package!`)      |
-| `~/.config/doom/config.el`                         | Package configuration (`use-package!`) |
+| `~/.config/doom/sections/*.el`                     | Package configuration (`use-package!`) |
 | `~/.config/emacs/.local/straight/repos/`           | Cloned source repos                    |
 | `~/.config/emacs/.local/straight/build-<version>/` | Version-specific package builds        |
 
 ### Command Reference
 
-| Command               | When to Use                                 |
-| --------------------- | ------------------------------------------- |
-| `doom sync`           | After config edits, per `AGENTS.md`         |
-| `doom sync -u`        | Update all installed packages after syncing |
-| `doom doctor`         | After every `doom sync` — validation        |
-| `doom sync --rebuild` | Rebuild installed packages                  |
-| `doom upgrade`        | Upgrade Doom framework + all packages       |
-| `doom gc`             | Remove orphaned packages and stale builds   |
+| Command               | When to Use                                             |
+| --------------------- | ------------------------------------------------------- |
+| `doom sync`           | After config edits, per `AGENTS.md`                     |
+| `doom sync -u`        | Update all installed packages after syncing             |
+| `doom doctor`         | After every `doom sync` — validation                    |
+| `doom sync --rebuild` | Rebuild installed packages                              |
+| `doom upgrade`        | Explicitly requested framework and package upgrade only |
+| `doom gc`             | Remove orphaned packages and stale builds               |

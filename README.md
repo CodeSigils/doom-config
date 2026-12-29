@@ -154,7 +154,7 @@ Not currently enabled: Doom's `mu4e`, `irc`, `rss`, `rest`, `web`, `treemacs`, `
 - **Org mode** — org-roam, org-roam-ui, and org-tempo (`<s` Tab for src blocks)
 - **Popup targets** — targeted rules for help, apropos, warnings, backtraces, messages, completions, compilation/shell
   command output, and `*doom:*` buffers
-- **[TypeScript editing](references/environment-setup.md#javascript-and-typescript)** — `.ts` opens in `typescript-mode` and uses Prettier on save. JavaScript uses `js-mode`.
+- **[TypeScript editing](references/environment-setup.md#javascript-and-typescript)** — `.ts` opens in `typescript-mode` and uses Prettier on save. JavaScript uses `js-mode`. See the [Tree-sitter decision](references/tree-sitter.md#javascript-and-typescript) for JSX/TSX. JavaScript language services are disabled.
 - **Snippets** — see the [template inventory](references/yasnippets.md#snippet-inventory) and [JavaScript and TypeScript inheritance](references/yasnippets.md#inheritance)
 - **Defensive setup** — `fboundp` guards on optional packages, `delete-by-moving-to-trash` globally
 

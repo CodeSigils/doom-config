@@ -57,6 +57,8 @@ Read only the task-relevant material after this file. Tier 2 is on demand; the s
 
 ## Agent Workflow
 
+- On language, tooling or setup tasks and when reviewing or changing `init.el`, [review language activations](references/environment-setup.md#review-language-activations) from the current file. Check affected workflows and [propose missing dependencies](references/proposals.md) that matter to the user. Keep unrelated work focused.
+- Evaluate `+tree-sitter` one language at a time. Before adopting it or moving to the next language, [verify the expected parser](references/tree-sitter.md#adoption-criteria) in real files for each affected file type and confirm the requested workflow works.
 - Work sequentially — one concern per edit, one concern per commit.
 - Check `git status --short` before changing files. Inspect before patching.
 - New settings/hooks/advice go in the matching `sections/*.el` file (register new sections with `(load! ...)` in `config.el`). All keybindings in `sections/keys.el`.
