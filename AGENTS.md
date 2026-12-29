@@ -84,6 +84,9 @@ committed — it didn't survive the cost-of-omission test.
 
 ## Security Policy
 
+- Preserve user provenance. Omit agent credits and branding, respect human co-authors and review any `commit-msg` rejection. Never bypass hooks. The [local validation guide](README.md#local-validation) covers installation and the [security policy](SECURITY.md#local-validation-trust) covers trust and branch rules.
+- Deliver authorized changes through a current pull request to `master`. Check the tested head and required checks before merging. Treat any published history repair as a separate owner decision.
+
 - Follow [`SECURITY.md`](SECURITY.md) for vulnerability reporting and security scope. Do not open public issues for suspected vulnerabilities or include secrets/exploit details in public reports.
 - When repository security scope, reporting channels, supported branch policy, or security-relevant controls/processes change, update `SECURITY.md` and keep `README.md`, `AGENTS.md`, and `references/INDEX.md` links/descriptions in sync in the same change.
 - Never commit or paste raw secrets, tokens, credentials, private keys, or secret-bearing URLs into config, docs, scripts, snippets, commit messages, or logs. Redact evidence to filenames, paths, counts, or status.

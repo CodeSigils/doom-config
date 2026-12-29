@@ -55,7 +55,33 @@ printf '=== Source lookup against a minimal Doom checkout ===\n'
 printf '=== Hook dispatcher and partial staging ===\n'
 (
   cd "$fixture"
+  # Exercise installation and argument forwarding offline. CI also runs
+  # the real pinned detector against an accepted and a rejected message.
+  mkdir -p "$temp_root/bin" .git/hooks
+  cat >"$temp_root/bin/uv" <<'STUB'
+#!/usr/bin/env bash
+set -euo pipefail
+mkdir -p "$UV_TOOL_BIN_DIR"
+cat >"$UV_TOOL_BIN_DIR/ai-repo-sanitize" <<'GUARD'
+#!/usr/bin/env bash
+set -euo pipefail
+if [[ $1 == --version ]]; then exit 0; fi
+[[ $# == 3 && $1 == check && $2 == --message-file ]]
+grep -Fxq accepted "$3"
+GUARD
+chmod +x "$UV_TOOL_BIN_DIR/ai-repo-sanitize"
+STUB
+  chmod +x "$temp_root/bin/uv"
+  export PATH="$temp_root/bin:$PATH"
+  printf 'existing hook\n' >.git/hooks/commit-msg
   bash scripts/install-hooks.sh
+  grep -Fxq 'existing hook' .git/hooks/commit-msg.backup.*/commit-msg
+  bash scripts/install-hooks.sh
+  message="$temp_root/proposed message"
+  printf 'accepted\n' >"$message"
+  .git/hooks/commit-msg "$message"
+  printf 'rejected\n' >"$message"
+  expect_failure "rejected commit message blocks the commit" .git/hooks/commit-msg "$message"
   # The staged tree includes packages.el with its declaration header.
   .git/hooks/pre-commit >"$temp_root/output" 2>&1 || { cat "$temp_root/output"; exit 1; }
   cp sections/input.el "$temp_root/input.el"

@@ -79,5 +79,5 @@ is `scripts/config.sh`. Python files beginning with `_` are internal libraries.
 | `validate-docs.py`         | Run documentation checks and staged-change advisories               | Called by `check-stale-patterns.sh`                             |
 | `run-offline-contracts.sh` | Test source lookups, hooks and documentation contracts              | Before committing script changes                                |
 | `ai-context.sh`            | Find definitions and modules or report diagnostics                  | `--lookup SYMBOL`, `--module CATEGORY/NAME` or optional context |
-| `install-hooks.sh`         | Install the dispatcher and back up the previous hook                | `bash scripts/install-hooks.sh` in a trusted clone              |
+| `install-hooks.sh`         | Install both hooks and the pinned attribution checker               | `bash scripts/install-hooks.sh` in a trusted clone              |
 | `pre-commit-hook.sh`       | Validate a temporary snapshot of staged content                     | Automatically on every commit (via git hook)                    |

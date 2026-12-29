@@ -43,8 +43,11 @@ and label the current recommendation separately.
 ## What checks establish
 
 `scripts/validate-docs.py` and `scripts/_checks.py` implement the checks.
-The validator reads the working tree when invoked directly. The installed
-hook checks an index snapshot and compiles Python. CI runs on its checkout.
+The validator reads the working tree when invoked directly. The pre-commit
+hook checks an index snapshot and compiles Python. The separate message hook
+and CI use the sanitizer pinned in `scripts/install-hooks.sh`. For pin or
+policy changes, review [installation](../README.md#local-validation),
+[trust](../SECURITY.md#local-validation-trust) and the CI hook fixtures.
 
 - Blocking checks cover selected stale patterns, local paths, table structure,
   skill frontmatter, script and domain inventories, section loading and purpose

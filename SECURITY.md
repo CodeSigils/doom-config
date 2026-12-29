@@ -39,11 +39,19 @@ scope.
 
 ## Local validation trust
 
-Install the dispatcher only in a trusted clone. It runs the current checkout's
+Install hooks only in a trusted clone. The pre-commit dispatcher runs the current checkout's
 hook and executes validation code from the Git index. Review changes to both
 before committing, especially after switching branches. The temporary snapshot
 isolates staged content from unstaged edits. It does not sandbox code.
-CI independently validates Elisp changes and documentation.
+The installer fetches the pinned sanitizer into the clone's Git directory.
+Review changes to the source pin and rerun the installer after updates.
+The message hook and CI reject known agent credits. Pattern detection can
+flag a human name and cannot authenticate authors or verify signatures.
+
+The `master` ruleset requires an up-to-date pull request and GitHub Actions
+checks, including attribution on every path. It blocks deletion and force
+pushes. No additional reviewer is required for this single-maintainer repo.
+A history repair needs separate approval and coordination.
 
 ## Handling
 
