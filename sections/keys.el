@@ -13,6 +13,9 @@
 ;; Keep the launcher binding available immediately; the command is autoloaded.
 (map! :leader :desc "Dirvish dwim" "d d" #'dirvish-dwim)
 
+(map! :leader :desc "Fill column indicator (current buffer)"
+      "t C" #'display-fill-column-indicator-mode)
+
 (map! :after markdown-mode
       :map markdown-mode-map
       :localleader
