@@ -124,8 +124,9 @@ and [documentation ownership](references/drift-prevention.md) for what they cove
 
 CI validates documentation for Markdown, snippets, Elisp and script changes.
 It runs offline contracts for scripts, ShellCheck for shell changes, and
-`check-parens` plus the input test for Elisp. Workflow edits enable all jobs
-and check every tracked Elisp file.
+`check-parens` plus the input test for Elisp. When a workflow changes or the
+runner lacks the previous push tip, CI runs all jobs and checks every tracked
+Elisp file.
 
 ## Notable Enabled Modules
 

@@ -51,10 +51,12 @@ jobs:
           set -euo pipefail
           if [[ "$EVENT_NAME" == "pull_request" ]]; then
             git diff --name-only "origin/$BASE_REF...HEAD" > changed-files.txt
-          elif [[ "$BEFORE" == "0000000000000000000000000000000000000000" ]]; then
-            git diff-tree --root --no-commit-id --name-only -r HEAD > changed-files.txt
-          else
+          elif git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
             git diff --name-only "$BEFORE..HEAD" > changed-files.txt
+          else
+            # A new branch or rewritten history can leave the runner without
+            # the previous tip. Including this workflow enables every check.
+            git ls-files > changed-files.txt
           fi
 
           docs=false
