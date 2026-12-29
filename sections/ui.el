@@ -7,7 +7,8 @@
   (auto-fill-mode -1)
   (unless (bound-and-true-p +word-wrap-mode)
     (+word-wrap-mode 1))
-  (face-remap-add-relative 'fill-column-indicator 'line-number)
+  (unless (memq 'line-number (cdr (assq 'fill-column-indicator face-remapping-alist)))
+    (face-remap-add-relative 'fill-column-indicator 'line-number))
   (display-fill-column-indicator-mode 1))
 
 (after! smartparens

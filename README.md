@@ -178,3 +178,9 @@ The config backup above does not include Org notes or other user data; see
 - Markdown files in this repo should not contain emoji, including generated status summaries or agent notes
 - Unused modules are commented out in `init.el`, never deleted
 - Add new settings/hooks/advice to the appropriate `sections/*.el` file; add keybindings to `sections/keys.el`
+
+## Useful keys
+
+- `SPC s p` searches the project. `SPC S g` toggles Greek input.
+- With Jinx active, use `SPC S c` or `M-$` to correct, `SPC S n` and `SPC S p` to navigate, and `C-M-$` to select languages.
+- In Markdown and GFM, `SPC m i I` inserts an image, `SPC m i i` inserts italics and `SPC m i l` inserts a link. Use `M-SPC m` in insert state.
