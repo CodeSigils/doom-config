@@ -1,33 +1,31 @@
 # PROFILE.md — Doom Emacs Config Profile
 
-Purpose: compact reference for what this Doom Emacs configuration is. An agent reads this to understand the user's setup
-before making suggestions or modifications.
-
-This is a summary. The source of truth is `init.el`, `config.el` (loader with universal defaults), `sections/*.el`
-(per-feature config), `sections/keys.el` (keybindings), and `packages.el`; policy and reference guides live in
-`AGENTS.md` and `references/`.
+Use this summary for setup context. Verify active modules and packages in
+`init.el` and `packages.el`, defaults in `config.el`, and feature behavior in
+`sections/`. [AGENTS.md](AGENTS.md) owns project policy.
 
 ---
 
 ## Quick Reference
 
-| Property         | Value                                                     |
-| ---------------- | --------------------------------------------------------- |
-| Config dir       | `~/.config/doom/`                                         |
-| Doom install     | `~/.config/emacs/` (old monolithic repo)                  |
-| Init file        | `init.el` (not `config.org` — not literate)               |
-| Completion       | `:completion company +childframe +tng` + `vertico`        |
-| LSP backend      | `eglot` (not lsp-mode)                                    |
-| File manager     | Dirvish via `:emacs dired +dirvish`                       |
-| Spelling         | Jinx with Enchant/Hunspell (`en_US el_GR`)                |
-| Git client       | magit                                                     |
-| Terminal         | vterm                                                     |
-| Tab/workspace    | workspaces module (`persp-mode`)                          |
-| Formatting       | `format +onsave` — Ruff for Python, Prettier for Markdown |
-| Custom prefix    | `user/`                                                   |
-| Module style     | Comment out unused modules, never delete lines            |
-| Keybinding style | `map!` with `:leader`; `:localleader` for major-mode maps |
-| Package installs | via `(package! ...)` in `packages.el` + `doom sync`       |
+| Property            | Value                                                                                                                                 |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Config dir          | `~/.config/doom/`                                                                                                                     |
+| Doom install        | `~/.config/emacs/`                                                                                                                    |
+| Init file           | `init.el` (not `config.org` — not literate)                                                                                           |
+| Completion          | `:completion company +childframe +tng` + `vertico`                                                                                    |
+| LSP backend         | Eglot for Go, Python, shell and YAML via `+lsp`                                                                                       |
+| File manager        | Dirvish via `:emacs dired +dirvish`                                                                                                   |
+| Spelling            | Jinx with Enchant (`en_US el_GR`)                                                                                                     |
+| Git client          | magit                                                                                                                                 |
+| Terminal            | vterm                                                                                                                                 |
+| Tab/workspace       | workspaces module (`persp-mode`)                                                                                                      |
+| Formatting          | `format +onsave` — Ruff for Python, Prettier for Markdown and [TypeScript](references/environment-setup.md#javascript-and-typescript) |
+| Custom prefix       | `user/`                                                                                                                               |
+| Module style        | Comment out unused modules, never delete lines                                                                                        |
+| Search and spelling | `SPC s p` searches the project. `SPC S` groups spelling and Greek input.                                                              |
+| Keybinding style    | `map!` with `:leader`; `:localleader` for major-mode maps                                                                             |
+| Package installs    | via `(package! ...)` in `packages.el` + `doom sync`                                                                                   |
 
 ## Modules Enabled (by Category)
 
@@ -55,17 +53,18 @@ From `init.el`:
 | `:app`        | `everywhere`                                                                  |
 | `:config`     | `(default +bindings +smartparens)`                                            |
 
-## Packages Installed (from packages.el)
+## Private package declarations
 
-Beyond Doom built-ins:
+`packages.el` declares these four packages. It also uses `(unpin! compat)`
+for [Jinx compatibility](references/jinx.md). Inspect the installed versions
+in Doom with `M-x doom/help-packages`.
 
-| Package              | Purpose                 | Notes                                      |
-| -------------------- | ----------------------- | ------------------------------------------ |
-| `jinx`               | Async spell checking    | Installed from minad/jinx (not Doom's pin) |
-| `compat`             | Compatibility layer     | Unpinned for Jinx compatibility            |
-| `websocket`          | WebSocket client        | For org-roam-ui                            |
-| `org-roam-ui`        | Org-roam graph browser  |                                            |
-| `rainbow-delimiters` | Color-coded parentheses |                                            |
+| Package              | Purpose                 | Notes                        |
+| -------------------- | ----------------------- | ---------------------------- |
+| `jinx`               | Async spell checking    | GitHub recipe for minad/jinx |
+| `websocket`          | WebSocket client        | For org-roam-ui              |
+| `org-roam-ui`        | Org-roam graph browser  |                              |
+| `rainbow-delimiters` | Color-coded parentheses |                              |
 
 ## Custom Functions (user/ prefix)
 
@@ -79,21 +78,18 @@ Beyond Doom built-ins:
 | `user/save-frame-geometry`    | Save frame geometry to disk on Emacs exit            | `sections/navigation.el` |
 | `user/company-markdown-files` | Complete paths without consuming Markdown delimiters | `sections/completion.el` |
 
-## Config Policies Summary
+## Local policy
 
-For full policy text see [`AGENTS.md`](AGENTS.md):
-
-- **Completion Policy** — Company preferred, Corfu disabled as commented module
-- **Defensive Config Policy** — `fboundp` guards for optional packages; global defaults stay global
-- **Skill Source Policy** — `.agents/skills/doom-emacs/` is canonical; local discovery can link to it
+See [AGENTS.md](AGENTS.md) for completion preferences, defensive configuration,
+skill ownership and approval boundaries.
 
 ## Environment
 
 - **OS:** PikaOS Linux (with conditional macos module via `:if` form)
 - **Shell editing:** zsh support is enabled in `:lang sh +zsh +lsp`
-- **Display:** Dual monitors
-- **Default browser:** BrowserOS (Chromium agentic browser)
-- **Node manager:** fnm (prettier installed via pnpm, survives Node switches)
+- **Display:** [Frame sizing](references/frame-geometry.md) uses saved geometry or display width.
+- **Browser:** `sections/navigation.el` uses `BROWSER` when set. `markdown-open` uses the desktop's HTML handler through `xdg-open` on Linux.
+- **Node tooling:** Prettier is exposed via pnpm. Verify both the executable and Node in the running Emacs.
 - **Python CLI tooling:** `uv tool install`
 - **Global formatters:** pnpm for prettier, pip/uv for ruff
 
@@ -101,9 +97,9 @@ For full policy text see [`AGENTS.md`](AGENTS.md):
 
 ### Spell Checking with Jinx
 
-Jinx uses `en_US` and `el_GR`. Its configuration is in `packages.el`,
+Jinx requests `en_US` and `el_GR` through Enchant. Its configuration is in `packages.el`,
 `sections/spellcheck.el`, and `sections/keys.el`. See [the Jinx reference](references/jinx.md)
-for dependencies, verification, and the compatibility workaround.
+for dictionary checks, mode-specific bindings and compatibility dependencies.
 
 ### Dirvish File Manager
 
@@ -117,18 +113,6 @@ separate; see [the snippet reference](references/yasnippets.md).
 
 ## Related Files
 
-| File                                                                       | Purpose                                                    |
-| -------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| [`DOOM-API.md`](DOOM-API.md)                                               | Idiomatic Doom patterns — which macros to use when and why |
-| [`AGENTS.md`](AGENTS.md)                                                   | Agent behavior policies and workflow                       |
-| [`references/INDEX.md`](references/INDEX.md)                               | External Doom Emacs reference catalogue                    |
-| [`references/package-management.md`](references/package-management.md)     | Doom package lifecycle: declaration, sync, update, pinning |
-| [`references/best-practices.md`](references/best-practices.md)             | Consolidated Doom config best practices                    |
-| [`references/jinx.md`](references/jinx.md)                                 | Jinx spell-checking — config, dictionaries, verification   |
-| [`references/frame-geometry.md`](references/frame-geometry.md)             | Frame sizing, persistence and graphical verification       |
-| [`references/environment-setup.md`](references/environment-setup.md)       | Enabled-workflow dependencies and recovery boundaries      |
-| [`references/drift-prevention.md`](references/drift-prevention.md)         | Source-to-dependent drift prevention map                   |
-| [`references/snippet-validation.md`](references/snippet-validation.md)     | Yasnippet parser-level validation — directives, semantics  |
-| [`references/yasnippets.md`](references/yasnippets.md)                     | Snippet inventory, template syntax, best practices         |
-| [`.agents/skills/doom-emacs/SKILL.md`](.agents/skills/doom-emacs/SKILL.md) | Repo-specific guide with procedures and troubleshooting    |
-| [`README.md`](README.md)                                                   | Human-facing quick start                                   |
+Use the [README](README.md) for setup, the [Quick Index](.agents/skills/doom-emacs/SKILL.md#quick-index)
+for task guides and the [ownership map](references/drift-prevention.md#ownership-and-dependencies)
+when changing guidance.

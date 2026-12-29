@@ -42,10 +42,10 @@
 ;;; SECTIONS — loaded in reviewed order; keys loaded last.
 (load! "sections/appearance") ;; Font, theme, line-numbers
 (load! "sections/spellcheck") ;; Jinx spell-checking
-(load! "sections/input")
+(load! "sections/input")      ;; Greek input method
 (load! "sections/org")        ;; Org, Org-Roam, Org-Roam-UI
 (load! "sections/completion") ;; Company backends, dabbrev
 (load! "sections/navigation") ;; Browser, window management, popups, frame
-(load! "sections/ui")         ;; Dirvish, which-key, smartparens, rainbow-delimiters
+(load! "sections/ui")         ;; Markdown wrapping, Dirvish, which-key, smartparens, rainbow-delimiters
 (load! "sections/formatting") ;; Ruff (Python), Prettier (Markdown)
 (load! "sections/keys")       ;; All keybindings, loaded last

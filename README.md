@@ -11,13 +11,19 @@ It uses Company for completion and organizes the Emacs Lisp by feature.
 
 ## Quick Start
 
-Requires [Doom Emacs](https://github.com/doomemacs/doomemacs) installed.
+Install [Doom Emacs](https://github.com/doomemacs/core) first. Use an empty
+destination and back up any existing private configuration. Review the checkout
+before running it, especially the notes paths in `sections/org.el`, fonts in
+`sections/appearance.el` and [dictionary requirements](references/jinx.md).
 
 ```sh
 git clone https://github.com/CodeSigils/doom-config.git ~/.config/doom
-doom sync
-doom doctor
+cd ~/.config/doom
 ```
+
+After review, run `doom sync` and `doom doctor`, then start a fresh Emacs.
+If `doom` is missing from `PATH`, use `~/.config/emacs/bin/doom`. An existing
+Emacs server keeps its loaded configuration when a new client connects.
 
 If you're an AI agent working in this repo, read [`AGENTS.md`](AGENTS.md) first for policy and its [Reference Map](AGENTS.md#reference-map), then consult the profile, skill, and API guidance relevant to the task.
 
@@ -31,41 +37,48 @@ guides agents through the installed Doom source, local policies and validation
 scripts. You can use the configuration without either tool.
 For local discovery, link `~/.agents/skills/doom-emacs` to the repository's
 `.agents/skills/doom-emacs` directory using an absolute target. The repository
-is the canonical source; the link does not copy or synchronize files.
+is the canonical source. The link does not copy or synchronize files.
+The skill routes this checkout's tasks to the relevant references.
+For example, use it to investigate a missing Company backend here. A general
+question about Lisp closures or a different Doom installation needs no local policy.
 
 ## File Layout
 
-| Path                         | Purpose                                                         |
-| ---------------------------- | --------------------------------------------------------------- |
-| `init.el`                    | Module declarations (single `doom!` form)                       |
-| `packages.el`                | Package declarations (`package!` forms)                         |
-| `config.el`                  | Thin loader with universal defaults and section `load!` calls   |
-| `sections/appearance.el`     | Font, theme, line numbers                                       |
-| `sections/spellcheck.el`     | Jinx spell-checking                                             |
-| `sections/org.el`            | Org, Org-Roam, Org-Roam-UI                                      |
-| `sections/input.el`          | Greek input method                                              |
-| `sections/completion.el`     | Company backends, dabbrev                                       |
-| `sections/navigation.el`     | Browser, window management, popups, frame                       |
-| `sections/ui.el`             | Dirvish, which-key, smartparens, rainbow-delimiters             |
-| `sections/formatting.el`     | Ruff (Python), Prettier (Markdown)                              |
-| `sections/keys.el`           | All keybindings (loaded last)                                   |
-| `snippets/`                  | Yasnippet templates per major-mode                              |
-| `scripts/`                   | Repo tooling (validation and CI)                                |
-| `references/`                | Best-practices, package management, external resource catalogue |
-| `.agents/skills/doom-emacs/` | Agent skill with domain files for depth                         |
+| Path                         | Purpose                                                                          |
+| ---------------------------- | -------------------------------------------------------------------------------- |
+| `init.el`                    | Module declarations (single `doom!` form)                                        |
+| `packages.el`                | Package declarations (`package!` forms)                                          |
+| `config.el`                  | Thin loader with universal defaults and section `load!` calls                    |
+| `sections/appearance.el`     | Font, theme, line numbers                                                        |
+| `sections/spellcheck.el`     | Jinx spell-checking                                                              |
+| `sections/input.el`          | Greek input method                                                               |
+| `sections/org.el`            | Org, Org-Roam, Org-Roam-UI                                                       |
+| `sections/completion.el`     | Company backends, dabbrev                                                        |
+| `sections/navigation.el`     | Browser, window management, popups, frame                                        |
+| `sections/ui.el`             | Markdown wrapping and guide, Dirvish, which-key, smartparens, rainbow-delimiters |
+| `sections/formatting.el`     | Ruff (Python), Prettier (Markdown)                                               |
+| `sections/keys.el`           | All keybindings (loaded last)                                                    |
+| `snippets/`                  | Yasnippet templates per major-mode                                               |
+| `scripts/`                   | Repo tooling (validation and CI)                                                 |
+| `tests/`                     | Portable and Doom-specific ERT checks                                            |
+| `references/`                | Source finder, topic guides and documentation ownership                          |
+| `.agents/skills/doom-emacs/` | Agent skill with domain files for depth                                          |
+
+The section rows follow `config.el` load order. Deferred forms and mode hooks
+can run later. See the [load sequence](.agents/skills/doom-emacs/domains/ARCHITECTURE.md#trace-the-load-sequence).
 
 Add new settings and hooks to the matching section file. Add new keybindings to
 `sections/keys.el`. Register a new section file with `(load! ...)` in `config.el`.
 
 ```mermaid
 flowchart LR
-  Inspect[Inspect config and relevant references] --> Evidence[Investigate evidence when needed]
+  Inspect[Trace load order and check Emacs messages] --> Evidence[Confirm the affected behavior]
   Evidence --> Work[Make authorized changes or report findings]
-  Work --> Verify[Verify the affected behavior]
+  Work --> Verify[Repeat the trigger and compare messages and behavior]
   Verify --> Reconcile[Reconcile references and skill guidance when warranted]
 ```
 
-Illustrative workflow. Authoritative details: [Agent Workflow](AGENTS.md#agent-workflow).
+See [Agent Workflow](AGENTS.md#agent-workflow) for the full procedure.
 
 ## Local validation
 
@@ -101,34 +114,13 @@ for save behavior, live servers and graphical placement.
 
 ## Agent Script Awareness
 
-All repo scripts live under `scripts/`. The canonical reference for every script -- purpose, invocation, and when to run
--- is the Scripts table in [`.agents/skills/doom-emacs/SKILL.md`](.agents/skills/doom-emacs/SKILL.md).
+Use the [source finder](references/INDEX.md#source-finder) for fast local queries.
+For example, `bash scripts/ai-context.sh --lookup 'setq!'` locates the installed
+definition, while `bash scripts/ai-context.sh --module lang/go` lists module files.
 
-```text
-  AGENTS.md > Agent Workflow       --  policy and verification requirements
-  ───
-  SKILL.md > Scripts table         --  single source of truth for all scripts
-  ───
-  scripts/check-stale-patterns.sh  --  delegates to validate-docs.py, which checks stale
-                                       guidance, selected local file paths, script registration,
-                                       domain inventory, section inventory, and skill essentials
-                                       coverage
-```
-
-- `AGENTS.md` owns repo workflow policy; the skill summarizes it and lists scripts.
-- The path check covers selected inline link forms, including angle-bracketed and percent-encoded paths, and resolves Markdown links relative to their containing file. It is not a full Markdown parser; anchors and external URLs are not checked.
-- `SKILL.md` is the single source for script metadata. Add or rename a script there, update the table.
-- `check-stale-patterns.sh` enforces script-table coverage in both directions and preserves paths containing spaces.
-- It also checks that every `sections/*.el` file is loaded from `config.el`, and every section loaded from `config.el`
-  exists on disk.
-- `scripts/config.sh` is a support library sourced by other scripts; it is never invoked directly and is excluded from
-  the coverage check.
-
-Run the network-free contracts before committing script changes:
-
-```sh
-scripts/run-offline-contracts.sh
-```
+See the [script inventory](.agents/skills/doom-emacs/SKILL.md#scripts) for
+entry points, [Agent Workflow](AGENTS.md#agent-workflow) for required checks
+and [documentation ownership](references/drift-prevention.md) for what they cover.
 
 CI validates documentation for Markdown, snippets, Elisp and script changes.
 It runs offline contracts for scripts, ShellCheck for shell changes, and
@@ -150,7 +142,7 @@ Not currently enabled: Doom's `mu4e`, `irc`, `rss`, `rest`, `web`, `treemacs`, `
 - **Split config layout** — `config.el` is a thin loader with universal defaults; per-feature config lives under
   `sections/*.el`, and all keybindings live in `sections/keys.el`
 - **Dirvish** — `SPC d d` launches `dirvish-dwim`
-- **Jinx spell checking** — fast Enchant/Hunspell-backed spell checking for prose and code comments/strings
+- **Jinx spell checking** — fast Enchant-backed spell checking for prose and code comments/strings
 - **Org mode** — org-roam, org-roam-ui, and org-tempo (`<s` Tab for src blocks)
 - **Popup targets** — targeted rules for help, apropos, warnings, backtraces, messages, completions, compilation/shell
   command output, and `*doom:*` buffers
@@ -162,17 +154,17 @@ Not currently enabled: Doom's `mu4e`, `irc`, `rss`, `rest`, `web`, `treemacs`, `
 
 `doom doctor` reports missing optional tools for some enabled modules and workflows. Install only what you use.
 
-| Tool or package                        | Used by                       | Notes                                        |
-| :------------------------------------- | :---------------------------- | :------------------------------------------- |
-| Symbola or equivalent Unicode font     | Doom font checks              | Optional fallback symbol font                |
-| `ansible`                              | `:tools ansible`              | Needed for Ansible editing helpers           |
-| `dockfmt`                              | `:tools docker`               | Formats Dockerfiles                          |
-| Markdown compiler                      | Markdown preview/export       | Use the compiler expected by your Doom setup |
-| `maim`, `scrot`, or `gnome-screenshot` | org-download clipboard images | Needed only for `org-download-clipboard`     |
-| `pyflakes`                             | Python syntax checking        | Optional Python checker                      |
-| `isort`                                | Python import sorting         | Optional formatter/import sorter             |
-| `pipenv`                               | Python environments           | Only needed for Pipenv projects              |
-| `nosetests`                            | Python test runner            | Only needed for projects using nose          |
+| Tool or package                        | Used by                       | Notes                                         |
+| :------------------------------------- | :---------------------------- | :-------------------------------------------- |
+| Symbola or equivalent Unicode font     | Doom font checks              | Optional fallback symbol font                 |
+| `ansible`                              | `:tools ansible`              | Needed for Ansible editing helpers            |
+| `dockfmt`                              | `:tools docker`               | Formats Dockerfiles                           |
+| Markdown compiler                      | Markdown preview/export       | Use the compiler expected by your Doom setup  |
+| `maim`, `scrot`, or `gnome-screenshot` | org-download clipboard images | Needed only for `org-download-clipboard`      |
+| `pyflakes`                             | Python import helpers         | See the installed Python module doctor checks |
+| `isort`                                | Python import sorting         | Ruff handles format-on-save here              |
+| `pipenv`                               | Python environments           | Only needed for Pipenv projects               |
+| `nosetests`                            | Python test runner            | Only needed for projects using nose           |
 
 Go, Python, shell, and YAML LSP support also requires a suitable language server
 visible to Emacs. See the [LSP troubleshooting guide](.agents/skills/doom-emacs/domains/TROUBLESHOOTING.md#lsp-not-working)
@@ -180,27 +172,8 @@ and the [workflow smoke checks](.agents/skills/doom-emacs/domains/TROUBLESHOOTIN
 
 ## Maintenance
 
-```sh
-# Before upgrading Doom, back up your config
-cp -a ~/.config/doom ~/.config/doom.backup.$(date +%Y%m%d)
-
-doom upgrade
-doom sync
-doom doctor
-```
-
-If something breaks, identify the affected revision and backup before restoring.
-The config backup above does not include Org notes or other user data; see
-[environment setup](references/environment-setup.md#notes-and-recovery).
-
-## Notes
-
-- Runtime SQLite artifacts under `.open-mem/` are ignored; keep durable notes in human-readable files instead of
-  committing WAL/SHM database state
-- The repository skill is canonical; local discovery uses a link to it.
-- Markdown files in this repo should not contain emoji, including generated status summaries or agent notes
-- Unused modules are commented out in `init.el`, never deleted
-- Add new settings/hooks/advice to the appropriate `sections/*.el` file; add keybindings to `sections/keys.el`
+Before an explicitly requested upgrade, follow [framework update and recovery](references/package-management.md#framework-update).
+See [environment setup](references/environment-setup.md#notes-and-recovery) for separate user data and notes.
 
 ## Useful keys
 
