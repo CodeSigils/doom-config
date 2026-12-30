@@ -16,8 +16,8 @@ if git config --get core.hooksPath >/dev/null; then
     exit 1
 fi
 
-# ai-repo-sanitize v0.3.0. Keep the executable private to this clone.
-source_url=git+https://github.com/CodeSigils/ai-repo-sanitize@1e86828d2015484726ca92f07a723338d65ed5ec
+# ai-repo-sanitize v0.3.1. Keep the executable private to this clone.
+source_url=git+https://github.com/CodeSigils/ai-repo-sanitize@4bf21f0cdaa27b9b3f2d49f9ecd168fb320480d7
 guard="$(git rev-parse --path-format=absolute --git-common-dir)/attribution"
 export UV_TOOL_DIR="$guard/tools" UV_TOOL_BIN_DIR="$guard/bin"
 uv tool install --quiet "$source_url"
